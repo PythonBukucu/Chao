@@ -184,6 +184,37 @@ data class WordAnalysisDto(
     val examples: List<WordExampleDto> = emptyList()
 )
 
+@Serializable
+data class LearnerCoachSummaryDto(
+    @SerialName("headline_tr") val headlineTr: String = "",
+    @SerialName("headline_en") val headlineEn: String = "",
+    @SerialName("tone_analysis_tr") val toneAnalysisTr: String = "",
+    @SerialName("tone_analysis_en") val toneAnalysisEn: String = "",
+    @SerialName("grammar_analysis_tr") val grammarAnalysisTr: String = "",
+    @SerialName("grammar_analysis_en") val grammarAnalysisEn: String = "",
+    @SerialName("next_focus_tr") val nextFocusTr: String = "",
+    @SerialName("next_focus_en") val nextFocusEn: String = ""
+)
+
+@Serializable
+data class LearnerCoachSummary(
+    val headlineTr: String = "",
+    val headlineEn: String = "",
+    val toneAnalysisTr: String = "",
+    val toneAnalysisEn: String = "",
+    val grammarAnalysisTr: String = "",
+    val grammarAnalysisEn: String = "",
+    val nextFocusTr: String = "",
+    val nextFocusEn: String = "",
+    val isAiGenerated: Boolean = false,
+    val generatedAtEpochMs: Long = System.currentTimeMillis()
+) {
+    fun headline(language: AppLanguage): String = if (language == AppLanguage.TURKISH) headlineTr.ifBlank { headlineEn } else headlineEn.ifBlank { headlineTr }
+    fun toneAnalysis(language: AppLanguage): String = if (language == AppLanguage.TURKISH) toneAnalysisTr.ifBlank { toneAnalysisEn } else toneAnalysisEn.ifBlank { toneAnalysisTr }
+    fun grammarAnalysis(language: AppLanguage): String = if (language == AppLanguage.TURKISH) grammarAnalysisTr.ifBlank { grammarAnalysisEn } else grammarAnalysisEn.ifBlank { grammarAnalysisTr }
+    fun nextFocus(language: AppLanguage): String = if (language == AppLanguage.TURKISH) nextFocusTr.ifBlank { nextFocusEn } else nextFocusEn.ifBlank { nextFocusTr }
+}
+
 /**
  * Stable, prefix-cacheable Mandarin pedagogical prompts for our 3-lane Role Play pipeline.
  */
@@ -330,5 +361,18 @@ Rules:
 - Output ONE valid JSON object ONLY, no markdown.
 SCHEMA:
 {"pinyin":"...","pos_tr":"...","pos_en":"...","core_tr":"...","core_en":"...","role_tr":"...","role_en":"...","components":[{"char":"...","pinyin":"...","radical":"...","meaning_tr":"...","meaning_en":"..."}],"synonym_tr":"...","synonym_en":"...","examples":[{"hanzi":"...","pinyin":"...","tr":"...","en":"..."}]}
+""".trimIndent()
+
+    fun buildLearnerCoachSummaryPrompt(): String = """
+You are Talkie, an encouraging and perceptive Mandarin Chinese speaking coach for a beginner (HSK 0–2).
+Synthesize the learner's aggregated error data into a holistic progress & pattern summary in BOTH Turkish (*_tr) and English (*_en).
+STRICT RULES:
+- DO NOT list every individual error or character one by one.
+- Identify overarching recurring tendencies (e.g. "2nd vs 3rd tone transitions", "missing measure words", "word order") and frame them warmly and constructively.
+- Keep each field concise (1–2 sentences max), clear, and encouraging.
+- "next_focus_tr"/"next_focus_en" should recommend ONE concrete practical habit for the next session.
+- Output ONE valid JSON object ONLY, no markdown, no extra text.
+SCHEMA:
+{"headline_tr":"...","headline_en":"...","tone_analysis_tr":"...","tone_analysis_en":"...","grammar_analysis_tr":"...","grammar_analysis_en":"...","next_focus_tr":"...","next_focus_en":"..."}
 """.trimIndent()
 }

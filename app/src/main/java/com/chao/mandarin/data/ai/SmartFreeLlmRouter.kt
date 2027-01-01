@@ -397,6 +397,30 @@ AI's newest line (generate 3 quick replies to this): $latestAiLine
         }
     }
 
+    suspend fun generateLearnerCoachSummary(
+        providerMode: LlmProviderType,
+        credentials: ApiCredentials,
+        aggregatedReport: String
+    ): Result<LearnerCoachSummary> {
+        val system = LlmPrompts.buildLearnerCoachSummaryPrompt()
+        val user = "Aggregated learner error patterns (synthesize tendencies, DO NOT list raw errors one-by-one):\n$aggregatedReport"
+        return routeJson(providerMode, credentials, system, user, maxTokens = 650).mapCatching { (raw, _) ->
+            val dto = json.decodeFromString(LearnerCoachSummaryDto.serializer(), raw)
+            LearnerCoachSummary(
+                headlineTr = dto.headlineTr.trim(),
+                headlineEn = dto.headlineEn.trim(),
+                toneAnalysisTr = dto.toneAnalysisTr.trim(),
+                toneAnalysisEn = dto.toneAnalysisEn.trim(),
+                grammarAnalysisTr = dto.grammarAnalysisTr.trim(),
+                grammarAnalysisEn = dto.grammarAnalysisEn.trim(),
+                nextFocusTr = dto.nextFocusTr.trim(),
+                nextFocusEn = dto.nextFocusEn.trim(),
+                isAiGenerated = true,
+                generatedAtEpochMs = System.currentTimeMillis()
+            )
+        }
+    }
+
     private fun normalizeSuggestions(dtos: List<SuggestionDto>): List<ReplySuggestion> =
         dtos.filter { it.hanzi.isNotBlank() }
             .take(3)

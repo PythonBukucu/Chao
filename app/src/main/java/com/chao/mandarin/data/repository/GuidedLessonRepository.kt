@@ -188,7 +188,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l1_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("跟读", "gēndú", listOf(1, 2)), punct("。")),
+                    promptHanziSegments = listOf(seg("请先", "qǐng xiān", listOf(3, 1)), seg("听", "tīng", listOf(1)), punct("，"), seg("再", "zài", listOf(4)), seg("跟读", "gēndú", listOf(1, 2)), punct("。")),
                     promptTr = "Önce dinle, sonra aynı tonla sesli tekrarla.",
                     promptEn = "Listen first, then repeat aloud with the same tone.",
                     targetSegments = listOf(seg("你好", "nǐhǎo", listOf(3, 3), "merhaba", "hello"), punct("！")),
@@ -198,7 +198,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l1_s2",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(seg("选择", "xuǎnzé", listOf(3, 2)), seg("正确", "zhèngquè", listOf(4, 4)), seg("词语", "cíyǔ", listOf(2, 3)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("选择", "xuǎnzé", listOf(3, 2)), seg("正确", "zhèngquè", listOf(4, 4)), seg("词语", "cíyǔ", listOf(2, 3)), punct("，"), seg("读出", "dúchū", listOf(2, 1)), seg("句子", "jùzi", listOf(4, 5)), punct("。")),
                     promptTr = "Boşluğa uygun kelimeyi seç ve cümlenin tamamını sesli söyle.",
                     promptEn = "Choose the right word and say the complete sentence aloud.",
                     targetSegments = listOf(
@@ -220,7 +220,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l1_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("说出", "shuōchū", listOf(1, 1)), seg("句子", "jùzi", listOf(4, 5)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("自然地", "zìránde", listOf(4, 2, 5)), seg("说出", "shuōchū", listOf(1, 1)), seg("这句", "zhè jù", listOf(4, 4)), seg("话", "huà", listOf(4)), punct("。")),
                     promptTr = "Bu cümleyi doğal hızda sesli söyle.",
                     promptEn = "Say this sentence aloud at a natural pace.",
                     targetSegments = listOf(
@@ -236,7 +236,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l1_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("注意", "zhùyì", listOf(4, 4)), seg("声调", "shēngdiào", listOf(1, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("注意", "zhùyì", listOf(4, 4)), seg("句尾", "jùwěi", listOf(4, 3)), seg("轻声", "qīngshēng", listOf(1, 1)), seg("吗", "ma", listOf(5)), punct("。")),
                     promptTr = "Son hecedeki hafif soru tonuna dikkat et.",
                     promptEn = "Pay attention to the light neutral tone on 吗.",
                     targetSegments = listOf(
@@ -262,20 +262,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l2_s1",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(
-                        seg("现在", "Xiànzài", listOf(4, 4)),
-                        seg("选择", "xuǎnzé", listOf(3, 2)),
-                        seg("合适", "héshì", listOf(2, 4)),
-                        seg("的", "de", listOf(5)),
-                        seg("词语", "cíyǔ", listOf(2, 3)),
-                        punct("，"),
-                        seg("并", "bìng", listOf(4)),
-                        seg("说出", "shuōchū", listOf(1, 1)),
-                        seg("完整", "wánzhěng", listOf(2, 3)),
-                        seg("的", "de", listOf(5)),
-                        seg("句子", "jùzi", listOf(4, 5)),
-                        punct("。")
-                    ),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("选择", "xuǎnzé", listOf(3, 2)), seg("合适", "héshì", listOf(2, 4)), seg("词语", "cíyǔ", listOf(2, 3)), punct("，"), seg("说出", "shuōchū", listOf(1, 1)), seg("完整", "wánzhěng", listOf(2, 3)), seg("句子", "jùzi", listOf(4, 5)), punct("。")),
                     promptTr = "Şimdi cümlenin anlamına göre uygun kelimeyi seç ve tamamını sesli söyle.",
                     promptEn = "Now, based on the meaning of the sentence, choose the appropriate word and say the complete sentence.",
                     targetSegments = listOf(
@@ -300,7 +287,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l2_s2",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说", "shuō", listOf(1)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("大声", "dàshēng", listOf(4, 1)), seg("读出", "dúchū", listOf(2, 1)), seg("这句", "zhè jù", listOf(4, 4)), seg("话", "huà", listOf(4)), punct("。")),
                     promptTr = "Cümleyi sesli oku.",
                     promptEn = "Read the sentence aloud.",
                     targetSegments = listOf(
@@ -316,7 +303,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l2_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("问", "wèn", listOf(4)), seg("国籍", "guójí", listOf(2, 2)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("问问", "wènwen", listOf(4, 5)), seg("他", "tā", listOf(1)), seg("是", "shì", listOf(4)), seg("哪国人", "nǎ guórén", listOf(3, 2, 2)), punct("。")),
                     promptTr = "Karşındakine nereli olduğunu sor.",
                     promptEn = "Ask the other person what nationality they are.",
                     targetSegments = listOf(
@@ -333,7 +320,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l2_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("注意", "zhùyì", listOf(4, 4)), seg("不", "bù", listOf(4)), seg("变调", "biàndiào", listOf(4, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("注意", "zhùyì", listOf(4, 4)), seg("不", "bù", listOf(4)), seg("的", "de", listOf(5)), seg("变调", "biàndiào", listOf(4, 4)), punct("。")),
                     promptTr = "Dikkat: 是 önünde 不 'bú' (2. ton) okunur!",
                     promptEn = "Tip: 不 before 4th-tone 是 shifts to 2nd tone 'bú'!",
                     targetSegments = listOf(
@@ -360,7 +347,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l3_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("请问", "Qǐngwèn", listOf(3, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("跟读", "gēndú", listOf(1, 2)), seg("服务员", "fúwùyuán", listOf(2, 4, 2)), seg("的", "de", listOf(5)), seg("问题", "wèntí", listOf(4, 2)), punct("。")),
                     promptTr = "Garsonun sorusunu tekrarla.",
                     promptEn = "Repeat the waiter's question.",
                     targetSegments = listOf(
@@ -376,7 +363,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l3_s2",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(seg("点", "diǎn", listOf(3)), seg("茶", "chá", listOf(2)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("选出", "xuǎnchū", listOf(3, 1)), seg("动词", "dòngcí", listOf(4, 2)), punct("，"), seg("点一杯", "diǎn yìbēi", listOf(3, 1, 1)), seg("茶", "chá", listOf(2)), punct("。")),
                     promptTr = "Doğru fiili seçip çay sipariş et.",
                     promptEn = "Choose the right verb and order tea.",
                     targetSegments = listOf(
@@ -399,7 +386,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l3_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("注意", "zhùyì", listOf(4, 4)), seg("一", "yī", listOf(1)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("注意", "zhùyì", listOf(4, 4)), seg("一杯", "yìbēi", listOf(1, 1)), seg("的", "de", listOf(5)), seg("声调", "shēngdiào", listOf(1, 4)), punct("。")),
                     promptTr = "杯 (1. ton) önünde 一 'yì' (4. ton) okunur.",
                     promptEn = "一 before 1st-tone 杯 shifts to 4th tone 'yì'.",
                     targetSegments = listOf(
@@ -415,7 +402,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l3_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("问", "wèn", listOf(4)), seg("价格", "jiàgé", listOf(4, 2)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("练习", "liànxí", listOf(4, 2)), seg("问", "wèn", listOf(4)), seg("多少钱", "duōshao qián", listOf(1, 5, 2)), punct("。")),
                     promptTr = "Fiyat sormayı pratik et.",
                     promptEn = "Practice asking the price.",
                     targetSegments = listOf(
@@ -440,7 +427,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l4_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("道谢", "dàoxiè", listOf(4, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("热情地", "rèqíngde", listOf(4, 2, 5)), seg("说声", "shuō shēng", listOf(1, 1)), seg("谢谢", "xièxie", listOf(4, 5)), punct("。")),
                     promptTr = "Sıcak bir şekilde teşekkür et.",
                     promptEn = "Say thank you warmly.",
                     targetSegments = listOf(
@@ -454,7 +441,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l4_s2",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("回复", "huífù", listOf(2, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("礼貌地", "lǐmàode", listOf(3, 4, 5)), seg("回答", "huídá", listOf(2, 2)), seg("不客气", "bú kèqi", listOf(4, 4, 5)), punct("。")),
                     promptTr = "Rica ederim diye cevap ver (不 → bú).",
                     promptEn = "Reply 'You're welcome' (不 → bú before 客).",
                     targetSegments = listOf(
@@ -467,7 +454,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l4_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("道歉", "dàoqiàn", listOf(4, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("练习", "liànxí", listOf(4, 2)), seg("道歉", "dàoqiàn", listOf(4, 4)), seg("和", "hé", listOf(2)), seg("没关系", "méiguānxi", listOf(2, 1, 5)), punct("。")),
                     promptTr = "Özür ve 'sorun değil' ifadesini oku.",
                     promptEn = "Practice saying sorry and 'it's okay'.",
                     targetSegments = listOf(
@@ -482,7 +469,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l4_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("告别", "gàobié", listOf(4, 2)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("跟", "gēn", listOf(1)), seg("朋友", "péngyou", listOf(2, 5)), seg("说", "shuō", listOf(1)), seg("明天见", "míngtiān jiàn", listOf(2, 1, 4)), punct("。")),
                     promptTr = "Yarın görüşürüz de.",
                     promptEn = "Say see you tomorrow.",
                     targetSegments = listOf(
@@ -507,7 +494,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l5_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("问", "wèn", listOf(4)), seg("日期", "rìqī", listOf(4, 1)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("用", "yòng", listOf(4)), seg("汉语", "Hànyǔ", listOf(4, 3)), seg("问", "wèn", listOf(4)), seg("今天", "jīntiān", listOf(1, 1)), seg("日期", "rìqī", listOf(4, 1)), punct("。")),
                     promptTr = "Bugünün tarihini Çince sor.",
                     promptEn = "Ask for today's date in Chinese.",
                     targetSegments = listOf(
@@ -524,7 +511,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l5_s2",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("年龄", "niánlíng", listOf(2, 2)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("选择", "xuǎnzé", listOf(3, 2)), seg("词语", "cíyǔ", listOf(2, 3)), seg("说", "shuō", listOf(1)), seg("年龄", "niánlíng", listOf(2, 2)), punct("。")),
                     promptTr = "Doğru kelimeyi seç ve yaşını söyle.",
                     promptEn = "Choose the right word and say the age.",
                     targetSegments = listOf(
@@ -546,7 +533,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l5_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("昨天", "zuótiān", listOf(2, 1)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("读出", "dúchū", listOf(2, 1)), seg("昨天", "zuótiān", listOf(2, 1)), seg("的", "de", listOf(5)), seg("日期", "rìqī", listOf(4, 1)), punct("。")),
                     promptTr = "Dünün tarihini sesli oku.",
                     promptEn = "Read yesterday's date aloud.",
                     targetSegments = listOf(
@@ -563,7 +550,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l5_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("数", "shǔ", listOf(3)), seg("数字", "shùzì", listOf(4, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("清楚地", "qīngchude", listOf(1, 5, 5)), seg("从一", "cóng yī", listOf(2, 1)), seg("数到", "shǔ dào", listOf(3, 4)), seg("五", "wǔ", listOf(3)), punct("。")),
                     promptTr = "Bir'den beş'e kadar ritmik söyle.",
                     promptEn = "Count from one to five with clear tones.",
                     targetSegments = listOf(
@@ -591,7 +578,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l6_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("问", "wèn", listOf(4)), seg("时间", "shíjiān", listOf(2, 1)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("问问", "wènwen", listOf(4, 5)), seg("现在", "xiànzài", listOf(4, 4)), seg("几点", "jǐ diǎn", listOf(3, 3)), punct("。")),
                     promptTr = "Saatin kaç olduğunu sor.",
                     promptEn = "Ask what time it is right now.",
                     targetSegments = listOf(
@@ -606,7 +593,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l6_s2",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("睡觉", "shuìjiào", listOf(4, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("选出", "xuǎnchū", listOf(3, 1)), seg("正确", "zhèngquè", listOf(4, 4)), seg("时间", "shíjiān", listOf(2, 1)), seg("动词", "dòngcí", listOf(4, 2)), punct("。")),
                     promptTr = "Doğru zamanı tamamla ve sesli oku.",
                     promptEn = "Fill in the verb and say the full sentence.",
                     targetSegments = listOf(
@@ -629,7 +616,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l6_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("工作", "gōngzuò", listOf(1, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说说", "shuōshuo", listOf(1, 5)), seg("早上", "zǎoshang", listOf(3, 5)), seg("工作", "gōngzuò", listOf(1, 4)), seg("时间", "shíjiān", listOf(2, 1)), punct("。")),
                     promptTr = "Sabah çalışma saatini söyle.",
                     promptEn = "Say when you work in the morning.",
                     targetSegments = listOf(
@@ -645,7 +632,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l6_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("分钟", "fēnzhōng", listOf(1, 1)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说", "shuō", listOf(1)), seg("请等", "qǐng děng", listOf(3, 3)), seg("十分钟", "shí fēnzhōng", listOf(2, 1, 1)), punct("。")),
                     promptTr = "10 dakika bekle de.",
                     promptEn = "Say 'wait ten minutes'.",
                     targetSegments = listOf(
@@ -671,7 +658,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l7_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("夸", "kuā", listOf(1)), seg("好吃", "hǎochī", listOf(3, 1)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("夸夸", "kuākuā", listOf(1, 1)), seg("这个", "zhège", listOf(4, 5)), seg("菜", "cài", listOf(4)), seg("很好吃", "hěn hǎochī", listOf(3, 3, 1)), punct("。")),
                     promptTr = "Yemeğin çok lezzetli olduğunu söyle.",
                     promptEn = "Say this dish is very delicious.",
                     targetSegments = listOf(
@@ -687,7 +674,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l7_s2",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(seg("点", "diǎn", listOf(3)), seg("饭", "fàn", listOf(4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("选出", "xuǎnchū", listOf(3, 1)), seg("你想", "nǐ xiǎng", listOf(3, 3)), seg("吃", "chī", listOf(1)), seg("的", "de", listOf(5)), seg("食物", "shíwù", listOf(2, 4)), punct("。")),
                     promptTr = "Doğru yemeği seç ve cümleyi oku.",
                     promptEn = "Pick the right food word and read aloud.",
                     targetSegments = listOf(
@@ -710,7 +697,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l7_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("早饭", "zǎofàn", listOf(3, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说说", "shuōshuo", listOf(1, 5)), seg("你", "nǐ", listOf(3)), seg("吃什么", "chī shénme", listOf(1, 2, 5)), seg("早饭", "zǎofàn", listOf(3, 4)), punct("。")),
                     promptTr = "Sabah yemeğini sesli söyle.",
                     promptEn = "Practice saying what you eat for breakfast.",
                     targetSegments = listOf(
@@ -727,7 +714,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l7_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("问", "wèn", listOf(4)), seg("饭店", "fàndiàn", listOf(4, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("问问", "wènwen", listOf(4, 5)), seg("饭店", "fàndiàn", listOf(4, 4)), seg("在哪儿", "zài nǎr", listOf(4, 3)), punct("。")),
                     promptTr = "Restoranın nerede olduğunu sor.",
                     promptEn = "Ask where the restaurant is.",
                     targetSegments = listOf(
@@ -753,7 +740,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l8_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("问", "wèn", listOf(4)), seg("价格", "jiàgé", listOf(4, 2)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("问问", "wènwen", listOf(4, 5)), seg("苹果", "píngguǒ", listOf(2, 3)), seg("多少钱", "duōshao qián", listOf(1, 5, 2)), punct("。")),
                     promptTr = "Elmanın fiyatını sor.",
                     promptEn = "Ask how much the apples cost.",
                     targetSegments = listOf(
@@ -768,7 +755,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l8_s2",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(seg("注意", "zhùyì", listOf(4, 4)), seg("声调", "shēngdiào", listOf(1, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("分清", "fēnqīng", listOf(1, 1)), seg("买", "mǎi", listOf(3)), seg("和", "hé", listOf(2)), seg("卖", "mài", listOf(4)), seg("的", "de", listOf(5)), seg("声调", "shēngdiào", listOf(1, 4)), punct("。")),
                     promptTr = "Satın almak için 买 (3. ton) seç, 卖 (4. ton) değil!",
                     promptEn = "Choose 买 (3rd tone, buy) — not 卖 (4th tone, sell)!",
                     targetSegments = listOf(
@@ -790,7 +777,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l8_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("太贵", "tài guì", listOf(4, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("礼貌地", "lǐmàode", listOf(3, 4, 5)), seg("说", "shuō", listOf(1)), seg("太贵了", "tài guì le", listOf(4, 4, 5)), punct("。")),
                     promptTr = "Çok pahalı olduğunu nazikçe söyle.",
                     promptEn = "Say it's too expensive and ask for a bit cheaper.",
                     targetSegments = listOf(
@@ -808,7 +795,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l8_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("买", "mǎi", listOf(3)), seg("东西", "dōngxi", listOf(1, 5)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说出", "shuōchū", listOf(1, 1)), seg("你要", "nǐ yào", listOf(3, 4)), seg("买", "mǎi", listOf(3)), seg("几个", "jǐ gè", listOf(3, 4)), punct("。")),
                     promptTr = "Kaç tane istediğini söyle.",
                     promptEn = "Say how many items you want.",
                     targetSegments = listOf(
@@ -836,7 +823,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l9_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("问", "wèn", listOf(4)), seg("医院", "yīyuàn", listOf(1, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("礼貌地", "lǐmàode", listOf(3, 4, 5)), seg("问", "wèn", listOf(4)), seg("医院", "yīyuàn", listOf(1, 4)), seg("在哪儿", "zài nǎr", listOf(4, 3)), punct("。")),
                     promptTr = "Hastanenin yerini kibar biçimde sor.",
                     promptEn = "Ask politely where the hospital is.",
                     targetSegments = listOf(
@@ -853,7 +840,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l9_s2",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(seg("指", "zhǐ", listOf(3)), seg("位置", "wèizhi", listOf(4, 5)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("选出", "xuǎnchū", listOf(3, 1)), seg("正确", "zhèngquè", listOf(4, 4)), seg("的", "de", listOf(5)), seg("位置", "wèizhi", listOf(4, 5)), seg("词", "cí", listOf(2)), punct("。")),
                     promptTr = "Doğru konum kelimesini seç.",
                     promptEn = "Choose the right location word.",
                     targetSegments = listOf(
@@ -875,7 +862,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l9_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("住", "zhù", listOf(4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说说", "shuōshuo", listOf(1, 5)), seg("你", "nǐ", listOf(3)), seg("住在", "zhù zài", listOf(4, 4)), seg("北京", "Běijīng", listOf(3, 1)), punct("。")),
                     promptTr = "Pekin'de yaşadığını söyle.",
                     promptEn = "Say you live in Beijing.",
                     targetSegments = listOf(
@@ -891,7 +878,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l9_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("找", "zhǎo", listOf(3)), seg("商店", "shāngdiàn", listOf(1, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("告诉", "gàosu", listOf(4, 5)), seg("我", "wǒ", listOf(3)), seg("商店", "shāngdiàn", listOf(1, 4)), seg("在那儿", "zài nàr", listOf(4, 4)), punct("。")),
                     promptTr = "Mağaza orada de.",
                     promptEn = "Say the shop is over there.",
                     targetSegments = listOf(
@@ -917,7 +904,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l10_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("问", "wèn", listOf(4)), seg("天气", "tiānqì", listOf(1, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("问问", "wènwen", listOf(4, 5)), seg("今天", "jīntiān", listOf(1, 1)), seg("下雨吗", "xiàyǔ ma", listOf(4, 3, 5)), punct("。")),
                     promptTr = "Bugün yağmur yağıyor mu diye sor.",
                     promptEn = "Ask whether it will rain today.",
                     targetSegments = listOf(
@@ -932,7 +919,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l10_s2",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(seg("选", "xuǎn", listOf(3)), seg("交通", "jiāotōng", listOf(1, 1)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("选择", "xuǎnzé", listOf(3, 2)), seg("交通", "jiāotōng", listOf(1, 1)), seg("工具", "gōngjù", listOf(1, 4)), seg("读出", "dúchū", listOf(2, 1)), seg("句子", "jùzi", listOf(4, 5)), punct("。")),
                     promptTr = "Doğru taşıtı seç ve cümleyi oku.",
                     promptEn = "Pick the right vehicle and read aloud.",
                     targetSegments = listOf(
@@ -955,7 +942,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l10_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("去", "qù", listOf(4)), seg("火车站", "huǒchēzhàn", listOf(3, 1, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说", "shuō", listOf(1)), seg("我要", "wǒ yào", listOf(3, 4)), seg("去", "qù", listOf(4)), seg("火车站", "huǒchēzhàn", listOf(3, 1, 4)), punct("。")),
                     promptTr = "Tren istasyonuna gitmek istediğini söyle.",
                     promptEn = "Say you want to go to the train station.",
                     targetSegments = listOf(
@@ -970,7 +957,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l10_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("地铁", "dìtiě", listOf(4, 3)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说", "shuō", listOf(1)), seg("我坐", "wǒ zuò", listOf(3, 4)), seg("地铁", "dìtiě", listOf(4, 3)), seg("回家", "huíjiā", listOf(2, 1)), punct("。")),
                     promptTr = "Metroya biniyorum de.",
                     promptEn = "Say you're taking the subway home.",
                     targetSegments = listOf(
@@ -998,7 +985,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l11_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("爱好", "àihào", listOf(4, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说说", "shuōshuo", listOf(1, 5)), seg("你喜欢", "nǐ xǐhuan", listOf(3, 3, 5)), seg("看书", "kànshū", listOf(4, 1)), punct("。")),
                     promptTr = "Kitap okumayı sevdiğini söyle.",
                     promptEn = "Say you like reading books.",
                     targetSegments = listOf(
@@ -1014,7 +1001,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l11_s2",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(seg("问", "wèn", listOf(4)), seg("汉语", "Hànyǔ", listOf(4, 3)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("选出", "xuǎnchū", listOf(3, 1)), seg("正确", "zhèngquè", listOf(4, 4)), seg("动词", "dòngcí", listOf(4, 2)), seg("提问", "tíwèn", listOf(2, 4)), punct("。")),
                     promptTr = "Doğru fiili seç ve soruyu sesli oku.",
                     promptEn = "Pick the right verb and ask the question aloud.",
                     targetSegments = listOf(
@@ -1038,7 +1025,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l11_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("约", "yuē", listOf(1)), seg("朋友", "péngyou", listOf(2, 5)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说说", "shuōshuo", listOf(1, 5)), seg("和朋友", "hé péngyou", listOf(2, 2, 5)), seg("看电影", "kàn diànyǐng", listOf(4, 4, 3)), punct("。")),
                     promptTr = "Arkadaşınla film izlemeyi söyle.",
                     promptEn = "Say you watch movies with friends.",
                     targetSegments = listOf(
@@ -1055,7 +1042,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l11_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("学", "xué", listOf(2)), seg("汉语", "Hànyǔ", listOf(4, 3)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说", "shuō", listOf(1)), seg("我在", "wǒ zài", listOf(3, 4)), seg("学习", "xuéxí", listOf(2, 2)), seg("汉语", "Hànyǔ", listOf(4, 3)), punct("。")),
                     promptTr = "Her gün Çince çalışıyorum de.",
                     promptEn = "Say you study Chinese.",
                     targetSegments = listOf(
@@ -1082,7 +1069,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l12_s1",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("接", "jiē", listOf(1)), seg("电话", "diànhuà", listOf(4, 4)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("自然地", "zìránde", listOf(4, 2, 5)), seg("接", "jiē", listOf(1)), seg("这个", "zhège", listOf(4, 5)), seg("电话", "diànhuà", listOf(4, 4)), punct("。")),
                     promptTr = "Telefona doğal şekilde cevap ver.",
                     promptEn = "Answer the phone naturally in Chinese.",
                     targetSegments = listOf(
@@ -1097,7 +1084,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l12_s2",
                     type = GuidedStepType.FILL_IN_AND_SPEAK,
-                    promptHanziSegments = listOf(seg("说", "shuō", listOf(1)), seg("感觉", "gǎnjué", listOf(3, 2)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("选出", "xuǎnchū", listOf(3, 1)), seg("合适", "héshì", listOf(2, 4)), seg("的", "de", listOf(5)), seg("形容词", "xíngróngcí", listOf(2, 2, 2)), punct("。")),
                     promptTr = "Doğru sıfatı seç ve cümleyi sesli söyle.",
                     promptEn = "Choose the right adjective and speak aloud.",
                     targetSegments = listOf(
@@ -1120,7 +1107,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l12_s3",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("看", "kàn", listOf(4)), seg("医生", "yīshēng", listOf(1, 1)), punct("。")),
+                    promptHanziSegments = listOf(seg("请", "qǐng", listOf(3)), seg("说", "shuō", listOf(1)), seg("很累", "hěn lèi", listOf(3, 4)), punct("，"), seg("想看", "xiǎng kàn", listOf(3, 4)), seg("医生", "yīshēng", listOf(1, 1)), punct("。")),
                     promptTr = "Yorgun olduğunu ve doktor istediğini söyle.",
                     promptEn = "Say you are tired and want to see a doctor.",
                     targetSegments = listOf(
@@ -1139,7 +1126,7 @@ class GuidedLessonRepository @Inject constructor() {
                 GuidedStep(
                     id = "l12_s4",
                     type = GuidedStepType.LISTEN_AND_REPEAT,
-                    promptHanziSegments = listOf(seg("恭喜", "gōngxǐ", listOf(1, 3)), punct("！")),
+                    promptHanziSegments = listOf(seg("恭喜你", "gōngxǐ nǐ", listOf(1, 3, 3)), punct("！"), seg("大声读出", "dàshēng dúchū", listOf(4, 1, 2, 1)), seg("最后一", "zuìhòu yì", listOf(4, 4, 1)), seg("句", "jù", listOf(4)), punct("。")),
                     promptTr = "HSK 1 kapanış cümlesini gururla oku!",
                     promptEn = "Read your HSK 1 graduation sentence aloud!",
                     targetSegments = listOf(

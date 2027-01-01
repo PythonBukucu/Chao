@@ -233,7 +233,7 @@ class SessionSummaryViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        audioPlayer.stop()
+        audioPlayer.stopByPrefix("sum_")
         super.onCleared()
     }
 }

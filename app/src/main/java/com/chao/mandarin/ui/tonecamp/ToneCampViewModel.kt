@@ -185,7 +185,7 @@ class ToneCampViewModel @Inject constructor(
             )
             _uiState.update { it.copy(isSynthesizing = false) }
             result.onSuccess { file ->
-                val tag = if (slow) "model_slow" else "model_normal"
+                val tag = if (slow) "tc_slow" else "tc_normal"
                 audioPlayer.playFile(
                     id = tag,
                     file = file,
@@ -202,7 +202,7 @@ class ToneCampViewModel @Inject constructor(
     fun playUserRecording() {
         val file = _uiState.value.lastRecordingFile ?: return
         audioPlayer.playFile(
-            id = "user_recording",
+            id = "tc_user",
             file = file,
             onError = { msg -> _uiState.update { it.copy(messageText = msg, messageRes = null) } }
         )
@@ -274,7 +274,7 @@ class ToneCampViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        audioPlayer.stop()
+        audioPlayer.stopByPrefix("tc_")
         audioRecorderManager.cancelRecording()
         super.onCleared()
     }

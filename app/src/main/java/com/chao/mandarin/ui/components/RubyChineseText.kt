@@ -281,38 +281,77 @@ fun WordPreviewPopover(
 
             Spacer(modifier = Modifier.height(10.dp))
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Color.White.copy(alpha = 0.1f))
-                    .clickable {
-                        if (onAiAnalysisClick != null) onAiAnalysisClick() else onDismiss()
-                    }
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.AutoAwesome,
-                    contentDescription = null,
-                    tint = ChaoBlue,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.home_demo_ai_analysis),
-                    fontSize = 13.sp,
-                    color = Color.White,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = ">",
-                    fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.6f)
-                )
+                val starBg = if (isStarred) {
+                    com.chao.mandarin.ui.theme.TalkieJade.copy(alpha = 0.24f)
+                } else {
+                    com.chao.mandarin.ui.theme.TalkieTerracotta.copy(alpha = 0.24f)
+                }
+                val starTint = if (isStarred) {
+                    com.chao.mandarin.ui.theme.TalkieJade
+                } else {
+                    com.chao.mandarin.ui.theme.TalkieTerracotta
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(starBg)
+                        .clickable(onClick = onToggleStar)
+                        .padding(horizontal = 10.dp, vertical = 9.dp)
+                ) {
+                    Icon(
+                        imageVector = if (isStarred) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                        contentDescription = null,
+                        tint = starTint,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(
+                        text = stringResource(
+                            if (isStarred) R.string.popover_in_flashcards
+                            else R.string.popover_add_to_flashcards
+                        ),
+                        fontSize = 12.sp,
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color.White.copy(alpha = 0.12f))
+                        .clickable {
+                            if (onAiAnalysisClick != null) onAiAnalysisClick() else onDismiss()
+                        }
+                        .padding(horizontal = 12.dp, vertical = 9.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        tint = ChaoBlue,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(
+                        text = stringResource(R.string.home_demo_ai_analysis),
+                        fontSize = 12.sp,
+                        color = Color.White,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(5.dp))
             Text(
                 text = stringResource(R.string.home_demo_popover_hint),
                 fontSize = 11.sp,

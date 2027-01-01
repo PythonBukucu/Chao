@@ -17,10 +17,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.OfflinePin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -46,6 +49,7 @@ import com.chao.mandarin.domain.model.WordAiAnalysis
 import com.chao.mandarin.ui.theme.ChaoAmber
 import com.chao.mandarin.ui.theme.ChaoBlue
 import com.chao.mandarin.ui.theme.ChaoGreen
+import com.chao.mandarin.ui.theme.TalkieTerracotta
 
 /**
  * Reusable cached AI Analysis > modal bottom sheet showing instant offline CC-CEDICT info,
@@ -64,7 +68,8 @@ fun WordAnalysisSheet(
     onPlayText: (text: String, slow: Boolean) -> Unit,
     onToggleStar: () -> Unit,
     onRetry: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onPracticePronunciation: (() -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val pinyin = analysis?.pinyin?.ifBlank { null } ?: dictionaryEntry?.pinyin.orEmpty()
@@ -190,6 +195,26 @@ fun WordAnalysisSheet(
                             )
                         }
                     }
+                }
+            }
+
+            if (onPracticePronunciation != null) {
+                Button(
+                    onClick = onPracticePronunciation,
+                    colors = ButtonDefaults.buttonColors(containerColor = TalkieTerracotta),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Mic,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.dict_practice_btn),
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
 

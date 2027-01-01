@@ -341,13 +341,13 @@ fun GuidedLessonScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         MiniAudioIcon(
                             icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                            label = stringResource(R.string.action_model),
-                            onClick = { viewModel.playChineseText(step.targetPlainText, slow = false) }
+                            label = stringResource(R.string.action_listen),
+                            onClick = { viewModel.playChineseText(step.promptPlainText, slow = false, isPrompt = true) }
                         )
                         MiniAudioIcon(
                             icon = Icons.Rounded.SlowMotionVideo,
                             label = stringResource(R.string.action_slow),
-                            onClick = { viewModel.playChineseText(step.targetPlainText, slow = true) }
+                            onClick = { viewModel.playChineseText(step.promptPlainText, slow = true, isPrompt = true) }
                         )
                         MiniAudioIcon(
                             icon = Icons.Rounded.Translate,
@@ -489,7 +489,7 @@ fun GuidedLessonScreen(
             errorMessage = state.analysisError,
             isStarred = word in state.starredWords,
             language = state.language,
-            onPlayText = viewModel::playChineseText,
+            onPlayText = { text, slow -> viewModel.playChineseText(text, slow) },
             onToggleStar = { viewModel.toggleStarByWord(word) },
             onRetry = viewModel::retryWordAnalysis,
             onDismiss = viewModel::dismissWordAnalysis

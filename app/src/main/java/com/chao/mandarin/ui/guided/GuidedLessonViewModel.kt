@@ -124,6 +124,7 @@ class GuidedLessonViewModel @Inject constructor(
     private var lastAnalysisContext: String = ""
     private val collectedWeakChars = mutableListOf<CharPronunciationScore>()
     private var recordingActive = false
+    private var lastAutoSpokenStepId: String? = null
 
     private val _uiState = MutableStateFlow(
         GuidedLessonUiState(
@@ -149,6 +150,7 @@ class GuidedLessonViewModel @Inject constructor(
             secretStoreRepository.credentials.collect { creds ->
                 latestCreds = creds
                 _uiState.update { it.copy(hasAzureSpeech = creds.hasAzureSpeech) }
+                maybeAutoSpeakCurrentStepPrompt()
             }
         }
         viewModelScope.launch {
@@ -211,10 +213,22 @@ class GuidedLessonViewModel @Inject constructor(
         }
     }
 
-    fun playChineseText(text: String, slow: Boolean) {
+    private fun maybeAutoSpeakCurrentStepPrompt() {
+        val state = _uiState.value
+        val step = state.currentStep ?: return
+        if (state.isComplete || !latestCreds.hasAzureSpeech || lastAutoSpokenStepId == step.id) return
+        val prompt = step.promptPlainText.trim()
+        if (prompt.isEmpty()) return
+        lastAutoSpokenStepId = step.id
+        playChineseText(prompt, slow = false, isPrompt = true)
+    }
+
+    fun playChineseText(text: String, slow: Boolean, isPrompt: Boolean = false) {
         if (text.isBlank()) return
         if (!latestCreds.hasAzureSpeech) {
-            _uiState.update { it.copy(messageRes = R.string.tts_needs_azure, messageText = null) }
+            if (!isPrompt) {
+                _uiState.update { it.copy(messageRes = R.string.tts_needs_azure, messageText = null) }
+            }
             return
         }
         viewModelScope.launch {
@@ -229,8 +243,14 @@ class GuidedLessonViewModel @Inject constructor(
             )
             _uiState.update { it.copy(isSynthesizing = false) }
             result.onSuccess { file ->
+                val playbackId = when {
+                    isPrompt && slow -> "guided_prompt_slow"
+                    isPrompt -> "guided_prompt"
+                    slow -> "guided_slow"
+                    else -> "guided_normal"
+                }
                 audioPlayer.playFile(
-                    id = if (slow) "tts_slow" else "tts_normal",
+                    id = playbackId,
                     file = file,
                     onError = { msg -> _uiState.update { it.copy(messageText = msg, messageRes = null) } }
                 )
@@ -243,7 +263,7 @@ class GuidedLessonViewModel @Inject constructor(
     fun playUserRecording() {
         val file = _uiState.value.lastRecordingFile ?: return
         audioPlayer.playFile(
-            id = "user_recording",
+            id = "guided_user",
             file = file,
             onError = { msg -> _uiState.update { it.copy(messageText = msg, messageRes = null) } }
         )
@@ -322,6 +342,7 @@ class GuidedLessonViewModel @Inject constructor(
                     detailInitialIndex = 0
                 )
             }
+            maybeAutoSpeakCurrentStepPrompt()
         } else {
             _uiState.update {
                 it.copy(
@@ -336,10 +357,11 @@ class GuidedLessonViewModel @Inject constructor(
     }
 
     fun retryLesson() {
-        audioPlayer.stop()
+        audioPlayer.stopByPrefix("guided_")
         audioRecorderManager.cancelRecording()
         collectedWeakChars.clear()
         sessionSaved = false
+        lastAutoSpokenStepId = null
         _uiState.update {
             it.copy(
                 stepIndex = 0,
@@ -356,6 +378,7 @@ class GuidedLessonViewModel @Inject constructor(
                 showDetailSheet = false
             )
         }
+        maybeAutoSpeakCurrentStepPrompt()
     }
 
     fun selectWordForPopover(key: String, segment: ChineseSegment) {
@@ -548,7 +571,7 @@ class GuidedLessonViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        audioPlayer.stop()
+        audioPlayer.stopByPrefix("guided_")
         audioRecorderManager.cancelRecording()
         super.onCleared()
     }

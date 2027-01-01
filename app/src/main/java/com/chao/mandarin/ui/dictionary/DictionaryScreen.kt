@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -60,8 +61,10 @@ import com.chao.mandarin.R
 import com.chao.mandarin.core.chinese.DictionaryEntry
 import com.chao.mandarin.domain.model.AppLanguage
 import com.chao.mandarin.ui.components.WordAnalysisSheet
+import com.chao.mandarin.ui.components.WordPronunciationSheet
 import com.chao.mandarin.ui.theme.ChaoAmber
 import com.chao.mandarin.ui.theme.ChaoBlue
+import com.chao.mandarin.ui.theme.TalkieTerracotta
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -207,6 +210,7 @@ fun DictionaryScreen(
                         language = state.language,
                         isStarred = entry.simplified in state.starredWords,
                         onSpeak = { viewModel.playChineseTts(entry.simplified, slow = false) },
+                        onPractice = { viewModel.openPronunciationPractice(entry) },
                         onToggleStar = { viewModel.toggleStar(entry) },
                         onOpenAnalysis = { viewModel.openAnalysis(entry) }
                     )
@@ -227,7 +231,31 @@ fun DictionaryScreen(
             onPlayText = viewModel::playChineseTts,
             onToggleStar = { viewModel.toggleStar(entry) },
             onRetry = { viewModel.openAnalysis(entry, forceRefresh = true) },
-            onDismiss = viewModel::dismissSheet
+            onDismiss = viewModel::dismissSheet,
+            onPracticePronunciation = { viewModel.openPronunciationPractice(entry) }
+        )
+    }
+
+    state.practiceEntry?.let { entry ->
+        WordPronunciationSheet(
+            entry = entry,
+            defaultSegments = state.practiceSegments,
+            language = state.language,
+            isStarred = entry.simplified in state.starredWords,
+            isRecording = state.isRecordingWord,
+            isProcessing = state.isEvaluatingWord,
+            amplitude = state.amplitude,
+            micLiveState = state.micLiveState,
+            evaluation = state.wordEvaluation,
+            hasUserRecording = state.lastWordRecordingFile != null,
+            onStartRecording = viewModel::startWordRecording,
+            onStopRecording = viewModel::stopWordRecordingAndEvaluate,
+            onPermissionDenied = viewModel::onMicPermissionDenied,
+            onPlayModelNormal = { viewModel.playChineseTts(entry.simplified, slow = false) },
+            onPlayModelSlow = { viewModel.playChineseTts(entry.simplified, slow = true) },
+            onPlayUserRecording = viewModel::playUserWordRecording,
+            onToggleStar = { viewModel.toggleStar(entry) },
+            onDismiss = viewModel::dismissPronunciationPractice
         )
     }
 }
@@ -238,6 +266,7 @@ private fun DictionaryWordCard(
     language: AppLanguage,
     isStarred: Boolean,
     onSpeak: () -> Unit,
+    onPractice: () -> Unit,
     onToggleStar: () -> Unit,
     onOpenAnalysis: () -> Unit
 ) {
@@ -306,18 +335,26 @@ private fun DictionaryWordCard(
                 }
             }
 
-            IconButton(onClick = onOpenAnalysis, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onOpenAnalysis, modifier = Modifier.size(34.dp)) {
                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = ChaoBlue, modifier = Modifier.size(18.dp))
             }
-            IconButton(onClick = onSpeak, modifier = Modifier.size(36.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            IconButton(onClick = onPractice, modifier = Modifier.size(34.dp)) {
+                Icon(
+                    imageVector = Icons.Rounded.Mic,
+                    contentDescription = stringResource(R.string.dict_practice_title),
+                    tint = TalkieTerracotta,
+                    modifier = Modifier.size(19.dp)
+                )
             }
-            IconButton(onClick = onToggleStar, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onSpeak, modifier = Modifier.size(34.dp)) {
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
+            }
+            IconButton(onClick = onToggleStar, modifier = Modifier.size(34.dp)) {
                 Icon(
                     imageVector = if (isStarred) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                     contentDescription = null,
                     tint = if (isStarred) ChaoAmber else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(19.dp)
                 )
             }
         }

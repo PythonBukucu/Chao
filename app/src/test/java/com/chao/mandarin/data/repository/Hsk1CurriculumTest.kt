@@ -23,6 +23,16 @@ class Hsk1CurriculumTest {
                 assertTrue("Empty targetSegments on ${step.id}", step.targetSegments.isNotEmpty())
                 assertTrue("Empty promptTr on ${step.id}", step.promptTr.isNotBlank())
                 assertTrue("Empty promptEn on ${step.id}", step.promptEn.isNotBlank())
+                assertTrue(
+                    "promptPlainText too short on ${step.id}: '${step.promptPlainText}'",
+                    step.promptPlainText.trim().length >= 4
+                )
+                step.promptHanziSegments.filterNot { it.isPunctuation }.forEach { seg ->
+                    assertTrue(
+                        "Blank prompt pinyin for '${seg.hanzi}' on ${step.id}",
+                        seg.pinyin.isNotBlank()
+                    )
+                }
                 if (step.type == GuidedStepType.FILL_IN_AND_SPEAK) {
                     val blankIdx = step.blankSegmentIndex
                     assertNotNull("Missing blankSegmentIndex on ${step.id}", blankIdx)

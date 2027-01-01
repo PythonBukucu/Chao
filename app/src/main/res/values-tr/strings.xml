@@ -261,7 +261,7 @@
     <string name="summary_archive_drive_btn">Şimdi Drive\'a Arşivle</string>
 
     <string name="review_tab_cards">Kartlar</string>
-    <string name="review_tab_mistakes">Hatalar</string>
+    <string name="review_tab_mistakes">Koç Analizi</string>
     <string name="review_tab_sessions">Geçmiş</string>
     <string name="review_due_summary">%1$d tekrar bekliyor · %2$d yıldızlı</string>
     <string name="review_hsk_mastery_label">HSK 1 Ustalığı (Kararlılık ≥ 7g)</string>
@@ -311,4 +311,40 @@
     <string name="review_caught_up_title">Bugünlük Hepsi Tamam!</string>
     <string name="review_no_mistakes_title">Tertemiz Ton Defteri!</string>
     <string name="review_no_sessions_title">İlk Sahneni Başlat</string>
+
+    <string name="nav_library">Kütüphane</string>
+    <string name="action_listen">Dinle</string>
+    <string name="popover_add_to_flashcards">+ Tekrar Kartına Ekle</string>
+    <string name="popover_in_flashcards">✓ Tekrar Kartlarında</string>
+
+    <string name="coach_badge_silent">Sessiz Takip</string>
+    <string name="coach_empty_title">Talkie Seni Dinleyerek Öğreniyor</string>
+    <string name="coach_empty_body">Konuşmalarındaki tekil hataları listelemiyoruz. Biraz pratik yaptığında Talkie tüm ton ve gramer eğilimlerini burada özetleyecek.</string>
+    <string name="coach_badge_ai">Gemini Koç Özeti</string>
+    <string name="coach_badge_local">Yerel Özet</string>
+    <string name="coach_refresh_btn">Analizi Yenile</string>
+    <string name="coach_section_tone">Ton Eğilimleri</string>
+    <string name="coach_section_grammar">Gramer &amp; Doğallık</string>
+    <string name="coach_section_next">Sıradaki Odak</string>
+
+    <string name="dict_practice_title">Telaffuz &amp; Ton Puanla</string>
+    <string name="dict_practice_btn">Telaffuzunu Puanla</string>
+
+    <string name="library_title">Okuma Kütüphanesi</string>
+    <string name="library_subtitle">HSK 1–2 seviyeli, her biri 10 sayfalık telifsiz hikâye ve masallar.</string>
+    <string name="library_filter_all">Tümü (%1$d)</string>
+    <string name="library_filter_hsk1">HSK 1 (%1$d)</string>
+    <string name="library_filter_hsk2">HSK 2 (%1$d)</string>
+    <string name="library_progress_summary">%1$d / %2$d kitap tamamlandı</string>
+    <string name="library_book_pages">Sayfa %1$d / %2$d</string>
+    <string name="library_book_completed">Bitti</string>
+
+    <string name="reader_page_counter">Sayfa %1$d / %2$d</string>
+    <string name="reader_listen_page">Sayfayı Dinle</string>
+    <string name="reader_tap_word_hint">Anlamını görmek ve tekrar kartına eklemek için herhangi bir kelimeye dokun.</string>
+    <string name="reader_finish_book">Kitabı Bitir</string>
+    <string name="reader_book_finished_toast">Tebrikler! Kitabı tamamladın.</string>
+
+    <string name="home_module_library_title">Kütüphane (HSK 1–2)</string>
+    <string name="home_module_library_desc">20 telifsiz hikâye ve masalı oku, bilinmeyen kelimeleri tekrar kartlarına ekle.</string>
 </resources>

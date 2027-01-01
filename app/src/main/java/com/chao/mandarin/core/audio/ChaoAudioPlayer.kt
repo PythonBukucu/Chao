@@ -79,6 +79,13 @@ class ChaoAudioPlayer @Inject constructor(
         }
     }
 
+    fun stopByPrefix(prefix: String) {
+        val current = _playingId.value ?: return
+        if (current.startsWith(prefix)) {
+            stop()
+        }
+    }
+
     fun stop() {
         val player = mediaPlayer
         mediaPlayer = null

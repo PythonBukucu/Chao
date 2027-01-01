@@ -88,6 +88,7 @@ fun HomeScreen(
     onOpenFirstLesson: () -> Unit,
     onOpenRolePlay: () -> Unit,
     onOpenDictionary: () -> Unit,
+    onOpenLibrary: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -515,6 +516,17 @@ fun HomeScreen(
                 description = stringResource(R.string.home_module_dict_desc),
                 actionLabel = stringResource(R.string.home_start_now),
                 onClick = onOpenDictionary
+            )
+        }
+        item {
+            ModulePreviewCard(
+                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                accentColor = TalkieJade,
+                badge = "HSK 1–2",
+                title = stringResource(R.string.home_module_library_title),
+                description = stringResource(R.string.home_module_library_desc),
+                actionLabel = stringResource(R.string.home_start_now),
+                onClick = onOpenLibrary
             )
         }
         }

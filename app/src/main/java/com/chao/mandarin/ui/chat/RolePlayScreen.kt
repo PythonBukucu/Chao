@@ -810,37 +810,66 @@ private fun AiRolePlayBubble(
                     )
                 }
 
-                // Audio row matching screenshot #5: 🔊  🐢  中/A
+                // Audio row: 🔊  🐢 0.6×  中/A
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
-                        contentDescription = stringResource(R.string.action_model),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = TalkieTerracotta.copy(alpha = 0.14f),
                         modifier = Modifier
-                            .size(22.dp)
+                            .clip(RoundedCornerShape(50))
                             .clickable(onClick = onPlayNormal)
-                    )
-                    Text(
-                        text = "🐢 0.6×",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = stringResource(R.string.action_listen),
+                                tint = TalkieTerracotta,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.action_listen),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TalkieTerracotta
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(50))
                             .clickable(onClick = onPlaySlow)
-                            .padding(horizontal = 4.dp, vertical = 2.dp)
-                    )
-                    Icon(
-                        imageVector = Icons.Rounded.Translate,
-                        contentDescription = stringResource(R.string.home_toggle_translation),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ) {
+                        Text(
+                            text = "🐢 0.6×",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
+                    Box(
+                        contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(20.dp)
+                            .clip(RoundedCornerShape(50))
                             .clickable(onClick = onToggleTranslation)
-                    )
+                            .padding(horizontal = 6.dp, vertical = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Translate,
+                            contentDescription = stringResource(R.string.home_toggle_translation),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
         }

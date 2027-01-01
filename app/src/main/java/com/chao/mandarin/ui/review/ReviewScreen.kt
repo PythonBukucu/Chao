@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Psychology
@@ -60,7 +59,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chao.mandarin.R
-import com.chao.mandarin.data.local.db.MistakeLogEntity
 import com.chao.mandarin.data.local.db.SessionEntity
 import com.chao.mandarin.data.local.db.VocabCardEntity
 import com.chao.mandarin.domain.model.AppLanguage
@@ -159,8 +157,7 @@ fun ReviewScreen(
                 )
                 1 -> MistakesMemoryTab(
                     state = state,
-                    onPlay = { text -> viewModel.playChineseTts(text, slow = false) },
-                    onDismiss = viewModel::dismissMistake,
+                    onRefreshCoachAnalysis = viewModel::refreshCoachAnalysis,
                     onOpenToneCamp = onOpenToneCamp
                 )
                 else -> SessionsArchiveTab(
@@ -485,16 +482,166 @@ private fun FsrsRatingButton(
 @Composable
 private fun MistakesMemoryTab(
     state: ReviewUiState,
-    onPlay: (String) -> Unit,
-    onDismiss: (String) -> Unit,
+    onRefreshCoachAnalysis: () -> Unit,
     onOpenToneCamp: () -> Unit
 ) {
     val snapshot = state.memorySnapshot
+    val summary = state.coachSummary
+    val recurringPairs = snapshot?.topTonePairs?.filter { it.occurrences >= 2 }.orEmpty()
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Holistic Talkie AI Coach Analysis (NO raw individual mistake rows!)
+        if (!state.hasMistakeData || summary == null) {
+            item {
+                TalkieEmptyStateCard(
+                    pose = TalkiePose.CELEBRATE,
+                    badgeText = stringResource(R.string.coach_badge_silent),
+                    title = stringResource(R.string.coach_empty_title),
+                    body = stringResource(R.string.coach_empty_body)
+                )
+            }
+        } else {
+            item {
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        com.chao.mandarin.ui.theme.TalkieTerracotta.copy(alpha = 0.28f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            com.chao.mandarin.ui.components.TalkieAvatarBadge(
+                                size = 44.dp,
+                                pose = TalkiePose.HERO,
+                                accentColor = com.chao.mandarin.ui.theme.TalkieTerracotta
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = (if (summary.isAiGenerated) com.chao.mandarin.ui.theme.TalkieJade else com.chao.mandarin.ui.theme.TalkieTeal)
+                                        .copy(alpha = 0.14f)
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            if (summary.isAiGenerated) R.string.coach_badge_ai
+                                            else R.string.coach_badge_local
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (summary.isAiGenerated) com.chao.mandarin.ui.theme.TalkieJade else com.chao.mandarin.ui.theme.TalkieTeal,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = summary.headline(state.language),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            if (state.isCoachAnalyzing) {
+                                androidx.compose.material3.CircularProgressIndicator(
+                                    color = ChaoBlue,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            } else {
+                                IconButton(
+                                    onClick = onRefreshCoachAnalysis,
+                                    modifier = Modifier.size(34.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = androidx.compose.material.icons.Icons.Rounded.AutoAwesome,
+                                        contentDescription = stringResource(R.string.coach_refresh_btn),
+                                        tint = ChaoBlue,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        CoachInsightBlock(
+                            title = stringResource(R.string.coach_section_tone),
+                            body = summary.toneAnalysis(state.language),
+                            accent = com.chao.mandarin.ui.theme.TalkieJade
+                        )
+                        CoachInsightBlock(
+                            title = stringResource(R.string.coach_section_grammar),
+                            body = summary.grammarAnalysis(state.language),
+                            accent = com.chao.mandarin.ui.theme.TalkieTeal
+                        )
+                        CoachInsightBlock(
+                            title = stringResource(R.string.coach_section_next),
+                            body = summary.nextFocus(state.language),
+                            accent = com.chao.mandarin.ui.theme.TalkieTerracotta
+                        )
+
+                        Button(
+                            onClick = onOpenToneCamp,
+                            colors = ButtonDefaults.buttonColors(containerColor = com.chao.mandarin.ui.theme.TalkieJade),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Rounded.GraphicEq, null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.practice_hub_tone_camp_cta))
+                        }
+                    }
+                }
+            }
+        }
+
+        // Recurring tone-pair trends only (isolated 1-off slips stay hidden)
+        if (recurringPairs.isNotEmpty()) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = stringResource(R.string.review_tone_pairs_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            recurringPairs.forEach { stat ->
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = ChaoRed.copy(alpha = 0.12f)
+                                ) {
+                                    Text(
+                                        text = stat.pair,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = ChaoRed,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Active i+1 AI Memory preview
         item {
             Card(
@@ -539,128 +686,35 @@ private fun MistakesMemoryTab(
                 }
             }
         }
-
-        // Top confused tone pairs
-        if (!snapshot?.topTonePairs.isNullOrEmpty()) {
-            item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(R.string.review_tone_pairs_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            snapshot!!.topTonePairs.forEach { stat ->
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = ChaoRed.copy(alpha = 0.12f)
-                                ) {
-                                    Text(
-                                        text = "${stat.pair} ×${stat.occurrences}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = ChaoRed,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                    )
-                                }
-                            }
-                        }
-                        OutlinedButton(onClick = onOpenToneCamp, shape = RoundedCornerShape(10.dp)) {
-                            Icon(Icons.Rounded.GraphicEq, null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.practice_hub_tone_camp_cta))
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            Text(
-                text = stringResource(R.string.review_mistakes_list_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-
-        if (state.mistakes.isEmpty()) {
-            item {
-                TalkieEmptyStateCard(
-                    pose = TalkiePose.CELEBRATE,
-                    badgeText = stringResource(R.string.talkie_cheer_badge),
-                    title = stringResource(R.string.review_no_mistakes_title),
-                    body = stringResource(R.string.review_no_mistakes)
-                )
-            }
-        } else {
-            items(state.mistakes, key = { it.id }) { m ->
-                MistakeCard(
-                    mistake = m,
-                    language = state.language,
-                    onPlay = { onPlay(m.targetText) },
-                    onDismiss = { onDismiss(m.targetText) }
-                )
-            }
-        }
     }
 }
 
 @Composable
-private fun MistakeCard(
-    mistake: MistakeLogEntity,
-    language: AppLanguage,
-    onPlay: () -> Unit,
-    onDismiss: () -> Unit
+private fun CoachInsightBlock(
+    title: String,
+    body: String,
+    accent: Color
 ) {
-    val isTone = mistake.category == "tone"
-    val accent = if (isTone) ChaoRed else ChaoAmber
-    Card(
+    Surface(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        color = accent.copy(alpha = 0.10f),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(mistake.targetText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    if (!mistake.toneErrorPair.isNullOrBlank()) {
-                        Surface(shape = RoundedCornerShape(6.dp), color = accent.copy(alpha = 0.14f)) {
-                            Text(
-                                text = mistake.toneErrorPair,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = accent,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
-                            )
-                        }
-                    }
-                    Text("×${mistake.occurrences}", style = MaterialTheme.typography.labelSmall, color = accent)
-                }
-                val note = if (language == AppLanguage.TURKISH) {
-                    mistake.noteTr.ifBlank { mistake.noteEn }
-                } else {
-                    mistake.noteEn.ifBlank { mistake.noteTr }
-                }
-                if (note.isNotBlank()) {
-                    Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            IconButton(onClick = onPlay, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, tint = ChaoBlue, modifier = Modifier.size(18.dp))
-            }
-            IconButton(onClick = onDismiss, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Rounded.CheckCircle, contentDescription = stringResource(R.string.review_mark_resolved), tint = ChaoGreen, modifier = Modifier.size(18.dp))
-            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = accent,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }

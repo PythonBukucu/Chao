@@ -7,6 +7,8 @@ import com.chao.mandarin.R
 import com.chao.mandarin.core.audio.ChaoAudioPlayer
 import com.chao.mandarin.core.chinese.DictionaryEntry
 import com.chao.mandarin.data.ai.AzureSpeechClient
+import com.chao.mandarin.data.ai.LearnerCoachSummary
+import com.chao.mandarin.data.ai.SmartFreeLlmRouter
 import com.chao.mandarin.data.local.AppPreferencesRepository
 import com.chao.mandarin.data.local.SecretStoreRepository
 import com.chao.mandarin.data.local.db.MistakeDao
@@ -22,6 +24,7 @@ import com.chao.mandarin.data.repository.MemoryRepository
 import com.chao.mandarin.data.repository.WordAnalysisRepository
 import com.chao.mandarin.domain.model.ApiCredentials
 import com.chao.mandarin.domain.model.AppLanguage
+import com.chao.mandarin.domain.model.AppPreferences
 import com.chao.mandarin.domain.model.VoiceGender
 import com.chao.mandarin.domain.model.WordAiAnalysis
 import com.chao.mandarin.domain.usecase.FsrsRating
@@ -31,8 +34,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 data class ReviewUiState(
@@ -42,7 +47,9 @@ data class ReviewUiState(
     val dueCards: List<VocabCardEntity> = emptyList(),
     val isAnswerRevealed: Boolean = false,
     val intervalPreviews: Map<FsrsRating, String> = emptyMap(),
-    val mistakes: List<MistakeLogEntity> = emptyList(),
+    val hasMistakeData: Boolean = false,
+    val coachSummary: LearnerCoachSummary? = null,
+    val isCoachAnalyzing: Boolean = false,
     val memorySnapshot: LearnerMemorySnapshot? = null,
     val sessions: List<SessionEntity> = emptyList(),
     val analysisWord: String? = null,
@@ -67,17 +74,39 @@ class ReviewViewModel @Inject constructor(
     private val preferencesRepository: AppPreferencesRepository,
     private val secretStoreRepository: SecretStoreRepository,
     private val azureSpeechClient: AzureSpeechClient,
-    private val audioPlayer: ChaoAudioPlayer
+    private val audioPlayer: ChaoAudioPlayer,
+    private val llmRouter: SmartFreeLlmRouter,
+    private val json: Json
 ) : ViewModel() {
 
+    private var latestPrefs = AppPreferences()
     private var latestCreds = ApiCredentials()
+    private var latestMistakes: List<MistakeLogEntity> = emptyList()
+    private var lastAnalyzedFingerprint: String = ""
 
     private val _uiState = MutableStateFlow(ReviewUiState())
     val uiState: StateFlow<ReviewUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            secretStoreRepository.credentials.collect { latestCreds = it }
+            val (savedFp, savedJson) = preferencesRepository.cachedCoachSummaryFlow.first()
+            if (savedFp.isNotBlank() && savedJson.isNotBlank()) {
+                val decoded = runCatching {
+                    json.decodeFromString(LearnerCoachSummary.serializer(), savedJson)
+                }.getOrNull()
+                if (decoded != null) {
+                    lastAnalyzedFingerprint = savedFp
+                    _uiState.update { it.copy(coachSummary = decoded) }
+                }
+            }
+        }
+        viewModelScope.launch {
+            secretStoreRepository.credentials.collect { creds ->
+                latestCreds = creds
+                if (latestMistakes.isNotEmpty() && _uiState.value.coachSummary?.isAiGenerated != true) {
+                    maybeSynthesizeCoachSummary(force = false)
+                }
+            }
         }
         viewModelScope.launch {
             combine(
@@ -86,6 +115,8 @@ class ReviewViewModel @Inject constructor(
                 mistakeDao.observeRecentMistakes(),
                 sessionDao.observeSessions()
             ) { prefs, starred, mistakes, sessions ->
+                latestPrefs = prefs
+                latestMistakes = mistakes
                 val now = System.currentTimeMillis()
                 val due = starred.filter { it.nextReviewEpochMs <= now }
                 val snapshot = MemoryContextBuilder.build(
@@ -99,6 +130,9 @@ class ReviewViewModel @Inject constructor(
                 }.orEmpty()
                 ReviewCombined(prefs.language, starred, due, mistakes, snapshot, sessions, preview)
             }.collect { combined ->
+                val offlineSummary = if (combined.mistakes.isNotEmpty()) {
+                    MemoryContextBuilder.buildOfflineCoachSummary(combined.snapshot, combined.mistakes)
+                } else null
                 _uiState.update { state ->
                     val sameCard = state.activeFlashcard?.simplified == combined.due.firstOrNull()?.simplified
                     state.copy(
@@ -107,10 +141,18 @@ class ReviewViewModel @Inject constructor(
                         dueCards = combined.due,
                         isAnswerRevealed = if (sameCard) state.isAnswerRevealed else false,
                         intervalPreviews = combined.preview,
-                        mistakes = combined.mistakes,
+                        hasMistakeData = combined.mistakes.isNotEmpty(),
+                        coachSummary = if (combined.mistakes.isEmpty()) {
+                            null
+                        } else {
+                            state.coachSummary ?: offlineSummary
+                        },
                         memorySnapshot = combined.snapshot,
                         sessions = combined.sessions
                     )
+                }
+                if (combined.mistakes.isNotEmpty()) {
+                    maybeSynthesizeCoachSummary(force = false)
                 }
             }
         }
@@ -125,6 +167,54 @@ class ReviewViewModel @Inject constructor(
         val sessions: List<SessionEntity>,
         val preview: Map<FsrsRating, String>
     )
+
+    fun refreshCoachAnalysis() {
+        maybeSynthesizeCoachSummary(force = true)
+    }
+
+    private fun maybeSynthesizeCoachSummary(force: Boolean) {
+        val mistakes = latestMistakes
+        val snapshot = _uiState.value.memorySnapshot ?: return
+        if (mistakes.isEmpty() || _uiState.value.isCoachAnalyzing) return
+
+        val fingerprint = "${mistakes.size}_${mistakes.sumOf { it.occurrences }}"
+        if (!force && fingerprint == lastAnalyzedFingerprint && _uiState.value.coachSummary != null) {
+            return
+        }
+
+        val offlineFallback = MemoryContextBuilder.buildOfflineCoachSummary(snapshot, mistakes)
+        if (!latestCreds.hasGemini && !latestCreds.hasAzureFoundry) {
+            _uiState.update { it.copy(coachSummary = offlineFallback) }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isCoachAnalyzing = true) }
+            val report = MemoryContextBuilder.buildAggregatedReport(snapshot, mistakes)
+            val result = llmRouter.generateLearnerCoachSummary(
+                providerMode = latestPrefs.llmProvider,
+                credentials = latestCreds,
+                aggregatedReport = report
+            )
+            result.onSuccess { summary ->
+                lastAnalyzedFingerprint = fingerprint
+                val encoded = runCatching {
+                    json.encodeToString(LearnerCoachSummary.serializer(), summary)
+                }.getOrNull().orEmpty()
+                if (encoded.isNotBlank()) {
+                    preferencesRepository.saveCachedCoachSummary(fingerprint, encoded)
+                }
+                _uiState.update { it.copy(coachSummary = summary, isCoachAnalyzing = false) }
+            }.onFailure {
+                _uiState.update {
+                    it.copy(
+                        coachSummary = it.coachSummary ?: offlineFallback,
+                        isCoachAnalyzing = false
+                    )
+                }
+            }
+        }
+    }
 
     fun selectTab(index: Int) {
         _uiState.update { it.copy(selectedTab = index) }
@@ -146,12 +236,6 @@ class ReviewViewModel @Inject constructor(
         viewModelScope.launch {
             val existing = vocabDao.getCard(word) ?: return@launch
             vocabDao.upsertCard(existing.copy(starred = !existing.starred))
-        }
-    }
-
-    fun dismissMistake(targetText: String) {
-        viewModelScope.launch {
-            memoryRepository.dismissMistakeTarget(targetText)
         }
     }
 
@@ -238,7 +322,7 @@ class ReviewViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        audioPlayer.stop()
+        audioPlayer.stopByPrefix("rev_")
         super.onCleared()
     }
 }

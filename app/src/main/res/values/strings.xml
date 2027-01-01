@@ -261,7 +261,7 @@
     <string name="summary_archive_drive_btn">Archive to Drive Now</string>
 
     <string name="review_tab_cards">Cards</string>
-    <string name="review_tab_mistakes">Mistakes</string>
+    <string name="review_tab_mistakes">Coach Analysis</string>
     <string name="review_tab_sessions">Sessions</string>
     <string name="review_due_summary">%1$d due · %2$d starred</string>
     <string name="review_hsk_mastery_label">HSK 1 Mastery (Stability ≥ 7d)</string>
@@ -311,4 +311,40 @@
     <string name="review_caught_up_title">All Caught Up Today!</string>
     <string name="review_no_mistakes_title">Spotless Tone Ledger!</string>
     <string name="review_no_sessions_title">Start Your First Scene</string>
+
+    <string name="nav_library">Library</string>
+    <string name="action_listen">Listen</string>
+    <string name="popover_add_to_flashcards">+ Add to Flashcards</string>
+    <string name="popover_in_flashcards">✓ In Flashcards</string>
+
+    <string name="coach_badge_silent">Silent Tracking</string>
+    <string name="coach_empty_title">Talkie Learns as You Speak</string>
+    <string name="coach_empty_body">We don\'t dump a raw list of every mistake. After a bit of practice, Talkie synthesizes your overall tone and grammar tendencies here.</string>
+    <string name="coach_badge_ai">Gemini Coach Summary</string>
+    <string name="coach_badge_local">Local Summary</string>
+    <string name="coach_refresh_btn">Refresh Analysis</string>
+    <string name="coach_section_tone">Tone Tendencies</string>
+    <string name="coach_section_grammar">Grammar &amp; Naturalness</string>
+    <string name="coach_section_next">Next Focus</string>
+
+    <string name="dict_practice_title">Pronunciation &amp; Tone Score</string>
+    <string name="dict_practice_btn">Score Pronunciation</string>
+
+    <string name="library_title">Reading Library</string>
+    <string name="library_subtitle">HSK 1–2 copyright-free stories and fables, 10 pages each.</string>
+    <string name="library_filter_all">All (%1$d)</string>
+    <string name="library_filter_hsk1">HSK 1 (%1$d)</string>
+    <string name="library_filter_hsk2">HSK 2 (%1$d)</string>
+    <string name="library_progress_summary">%1$d / %2$d books completed</string>
+    <string name="library_book_pages">Page %1$d / %2$d</string>
+    <string name="library_book_completed">Done</string>
+
+    <string name="reader_page_counter">Page %1$d / %2$d</string>
+    <string name="reader_listen_page">Listen to Page</string>
+    <string name="reader_tap_word_hint">Tap any word to see its meaning and add it to your flashcards.</string>
+    <string name="reader_finish_book">Finish Book</string>
+    <string name="reader_book_finished_toast">Nice work! You finished the book.</string>
+
+    <string name="home_module_library_title">Library (HSK 1–2)</string>
+    <string name="home_module_library_desc">Read 20 copyright-free stories and fables, and save unknown words to flashcards.</string>
 </resources>

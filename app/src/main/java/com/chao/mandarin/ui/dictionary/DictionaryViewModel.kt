@@ -4,8 +4,12 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chao.mandarin.R
+import com.chao.mandarin.core.audio.AudioRecorderManager
 import com.chao.mandarin.core.audio.ChaoAudioPlayer
+import com.chao.mandarin.core.audio.MicLiveState
+import com.chao.mandarin.core.chinese.ChineseSegmentNormalizer
 import com.chao.mandarin.core.chinese.DictionaryEntry
+import com.chao.mandarin.core.chinese.RawSegmentInput
 import com.chao.mandarin.data.ai.AzureSpeechClient
 import com.chao.mandarin.data.local.AppPreferencesRepository
 import com.chao.mandarin.data.local.SecretStoreRepository
@@ -16,8 +20,12 @@ import com.chao.mandarin.data.repository.HskUnitInfo
 import com.chao.mandarin.data.repository.WordAnalysisRepository
 import com.chao.mandarin.domain.model.ApiCredentials
 import com.chao.mandarin.domain.model.AppLanguage
+import com.chao.mandarin.domain.model.AppPreferences
+import com.chao.mandarin.domain.model.ChineseSegment
 import com.chao.mandarin.domain.model.VoiceGender
 import com.chao.mandarin.domain.model.WordAiAnalysis
+import com.chao.mandarin.domain.usecase.EvaluateSpeechUseCase
+import com.chao.mandarin.domain.usecase.SpeechEvaluationOutput
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -26,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
 data class DictionaryUiState(
@@ -41,6 +50,14 @@ data class DictionaryUiState(
     val sheetAnalysis: WordAiAnalysis? = null,
     val isSheetLoading: Boolean = false,
     val sheetError: String? = null,
+    val practiceEntry: DictionaryEntry? = null,
+    val practiceSegments: List<ChineseSegment> = emptyList(),
+    val isRecordingWord: Boolean = false,
+    val isEvaluatingWord: Boolean = false,
+    val amplitude: Float = 0f,
+    val micLiveState: MicLiveState = MicLiveState(),
+    val wordEvaluation: SpeechEvaluationOutput? = null,
+    val lastWordRecordingFile: File? = null,
     @param:StringRes val messageRes: Int? = null,
     val messageText: String? = null
 )
@@ -53,11 +70,15 @@ class DictionaryViewModel @Inject constructor(
     private val preferencesRepository: AppPreferencesRepository,
     private val secretStoreRepository: SecretStoreRepository,
     private val azureSpeechClient: AzureSpeechClient,
+    private val audioRecorderManager: AudioRecorderManager,
+    private val evaluateSpeechUseCase: EvaluateSpeechUseCase,
     private val audioPlayer: ChaoAudioPlayer
 ) : ViewModel() {
 
+    private var latestPrefs = AppPreferences()
     private var latestCreds = ApiCredentials()
     private var searchJob: Job? = null
+    private var recordingActive = false
 
     private val _uiState = MutableStateFlow(
         DictionaryUiState(units = dictionaryRepository.hskUnits)
@@ -67,6 +88,7 @@ class DictionaryViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs ->
+                latestPrefs = prefs
                 _uiState.update { it.copy(language = prefs.language) }
             }
         }
@@ -78,6 +100,21 @@ class DictionaryViewModel @Inject constructor(
         viewModelScope.launch {
             vocabDao.observeStarredCards().collect { cards ->
                 _uiState.update { it.copy(starredWords = cards.map { c -> c.simplified }.toSet()) }
+            }
+        }
+        viewModelScope.launch {
+            audioRecorderManager.isRecording.collect { rec ->
+                _uiState.update { it.copy(isRecordingWord = rec) }
+            }
+        }
+        viewModelScope.launch {
+            audioRecorderManager.amplitude.collect { amp ->
+                _uiState.update { it.copy(amplitude = amp) }
+            }
+        }
+        viewModelScope.launch {
+            audioRecorderManager.micLiveState.collect { live ->
+                _uiState.update { it.copy(micLiveState = live) }
             }
         }
         viewModelScope.launch {
@@ -154,6 +191,105 @@ class DictionaryViewModel @Inject constructor(
         }
     }
 
+    fun openPronunciationPractice(entry: DictionaryEntry) {
+        audioPlayer.stopByPrefix("dict_")
+        recordingActive = false
+        audioRecorderManager.cancelRecording()
+        val segments = ChineseSegmentNormalizer.normalizeSegments(
+            fullHanzi = entry.simplified,
+            rawSegments = listOf(
+                RawSegmentInput(
+                    hanzi = entry.simplified,
+                    pinyin = entry.pinyin,
+                    glossTr = entry.turkishGloss,
+                    glossEn = entry.englishGloss
+                )
+            )
+        )
+        _uiState.update {
+            it.copy(
+                sheetEntry = null,
+                practiceEntry = entry,
+                practiceSegments = segments,
+                wordEvaluation = null,
+                lastWordRecordingFile = null,
+                isEvaluatingWord = false
+            )
+        }
+    }
+
+    fun dismissPronunciationPractice() {
+        recordingActive = false
+        audioRecorderManager.cancelRecording()
+        audioPlayer.stopByPrefix("dict_")
+        _uiState.update {
+            it.copy(
+                practiceEntry = null,
+                practiceSegments = emptyList(),
+                wordEvaluation = null,
+                lastWordRecordingFile = null,
+                isEvaluatingWord = false
+            )
+        }
+    }
+
+    fun startWordRecording() {
+        if (recordingActive) return
+        audioPlayer.stopByPrefix("dict_")
+        val started = audioRecorderManager.startRecording(
+            sourceMode = latestPrefs.audioSourceMode,
+            onAutoStop = ::stopWordRecordingAndEvaluate,
+            onNoSpeechTimeout = {
+                recordingActive = false
+                _uiState.update { it.copy(messageRes = R.string.mic_no_speech_timeout, messageText = null) }
+            }
+        )
+        if (started) {
+            recordingActive = true
+        } else {
+            _uiState.update { it.copy(messageRes = R.string.mic_permission_denied, messageText = null) }
+        }
+    }
+
+    fun stopWordRecordingAndEvaluate() {
+        if (!recordingActive) return
+        recordingActive = false
+        val targetSegs = _uiState.value.practiceSegments
+        if (targetSegs.isEmpty()) {
+            audioRecorderManager.cancelRecording()
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isEvaluatingWord = true) }
+            val recorded = audioRecorderManager.stopRecording()
+            if (recorded == null) {
+                _uiState.update { it.copy(isEvaluatingWord = false) }
+                return@launch
+            }
+            val output = evaluateSpeechUseCase(recorded, targetSegs)
+            _uiState.update {
+                it.copy(
+                    isEvaluatingWord = false,
+                    wordEvaluation = output,
+                    lastWordRecordingFile = output.localAudioFile
+                )
+            }
+        }
+    }
+
+    fun playUserWordRecording() {
+        val file = _uiState.value.lastWordRecordingFile ?: return
+        audioPlayer.playFile(
+            id = "dict_user",
+            file = file,
+            onError = { msg -> _uiState.update { it.copy(messageText = msg, messageRes = null) } }
+        )
+    }
+
+    fun onMicPermissionDenied() {
+        _uiState.update { it.copy(messageRes = R.string.mic_permission_denied, messageText = null) }
+    }
+
     fun toggleStar(entry: DictionaryEntry) {
         viewModelScope.launch {
             val existing = vocabDao.getCard(entry.simplified)
@@ -202,7 +338,8 @@ class DictionaryViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        audioPlayer.stop()
+        audioPlayer.stopByPrefix("dict_")
+        audioRecorderManager.cancelRecording()
         super.onCleared()
     }
 }

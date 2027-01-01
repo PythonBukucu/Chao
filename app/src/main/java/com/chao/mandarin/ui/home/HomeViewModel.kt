@@ -217,7 +217,7 @@ class HomeViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        audioPlayer.stop()
+        audioPlayer.stopByPrefix("home_")
         super.onCleared()
     }
 }

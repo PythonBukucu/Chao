@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Mic
@@ -25,7 +26,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -40,6 +43,8 @@ import com.chao.mandarin.ui.customize.CustomizeTopicsScreen
 import com.chao.mandarin.ui.dictionary.DictionaryScreen
 import com.chao.mandarin.ui.guided.GuidedLessonScreen
 import com.chao.mandarin.ui.home.HomeScreen
+import com.chao.mandarin.ui.library.BookReaderScreen
+import com.chao.mandarin.ui.library.LibraryScreen
 import com.chao.mandarin.ui.practice.PracticeHubScreen
 import com.chao.mandarin.ui.review.ReviewScreen
 import com.chao.mandarin.ui.settings.SettingsScreen
@@ -53,15 +58,17 @@ private const val ROUTE_CUSTOMIZE_TOPICS = "customize_topics"
 private const val ROUTE_ROLEPLAY = "roleplay/{sessionId}"
 private const val ROUTE_DICTIONARY = "dictionary"
 private const val ROUTE_SESSION_SUMMARY = "summary/{sessionId}"
+private const val ROUTE_BOOK_READER = "reader/{bookId}"
 
 private enum class ChaoDestination(
     val route: String,
     @param:StringRes val labelRes: Int,
     val icon: ImageVector
 ) {
+    REVIEW("review", R.string.nav_review, Icons.Rounded.AutoStories),
+    LIBRARY("library", R.string.nav_library, Icons.AutoMirrored.Rounded.MenuBook),
     HOME("home", R.string.nav_home, Icons.Rounded.Home),
     PRACTICE("practice", R.string.nav_practice, Icons.Rounded.Mic),
-    REVIEW("review", R.string.nav_review, Icons.Rounded.AutoStories),
     SETTINGS("settings", R.string.nav_settings, Icons.Rounded.Settings)
 }
 
@@ -76,7 +83,18 @@ fun ChaoApp() {
         currentRoute != ROUTE_DICTIONARY &&
         currentRoute?.startsWith("guided/") != true &&
         currentRoute?.startsWith("roleplay/") != true &&
-        currentRoute?.startsWith("summary/") != true
+        currentRoute?.startsWith("summary/") != true &&
+        currentRoute?.startsWith("reader/") != true
+
+    val navigateToTab: (ChaoDestination) -> Unit = { dest ->
+        navController.navigate(dest.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
@@ -95,17 +113,17 @@ fun ChaoApp() {
                             val selected = currentDestination?.hierarchy?.any { it.route == dest.route } == true
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = {
-                                    navController.navigate(dest.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
+                                onClick = { navigateToTab(dest) },
                                 icon = { Icon(dest.icon, contentDescription = stringResource(dest.labelRes)) },
-                                label = { Text(stringResource(dest.labelRes)) },
+                                label = {
+                                    Text(
+                                        text = stringResource(dest.labelRes),
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = TalkieTerracotta,
                                     selectedTextColor = TalkieTerracotta,
@@ -125,15 +143,7 @@ fun ChaoApp() {
         ) {
             composable(ChaoDestination.HOME.route) {
                 HomeScreen(
-                    onOpenSettings = {
-                        navController.navigate(ChaoDestination.SETTINGS.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onOpenSettings = { navigateToTab(ChaoDestination.SETTINGS) },
                     onOpenToneCamp = {
                         navController.navigate(ROUTE_TONE_CAMP) {
                             launchSingleTop = true
@@ -153,7 +163,25 @@ fun ChaoApp() {
                         navController.navigate(ROUTE_DICTIONARY) {
                             launchSingleTop = true
                         }
+                    },
+                    onOpenLibrary = { navigateToTab(ChaoDestination.LIBRARY) }
+                )
+            }
+            composable(ChaoDestination.LIBRARY.route) {
+                LibraryScreen(
+                    onOpenBook = { bookId ->
+                        navController.navigate("reader/$bookId") {
+                            launchSingleTop = true
+                        }
                     }
+                )
+            }
+            composable(
+                route = ROUTE_BOOK_READER,
+                arguments = listOf(navArgument("bookId") { type = NavType.StringType })
+            ) {
+                BookReaderScreen(
+                    onBack = { navController.popBackStack() }
                 )
             }
             composable(ChaoDestination.PRACTICE.route) {

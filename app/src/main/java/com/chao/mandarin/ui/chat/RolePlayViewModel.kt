@@ -177,6 +177,8 @@ class RolePlayViewModel @Inject constructor(
     private var lastAnalysisContext: String = ""
     private var lastPopoverSentenceContext: String = ""
     private var learnerMemoryBlock: String = ""
+    private var sessionLoaded = false
+    private var hasAutoSpokenOpening = false
 
     private val _uiState = MutableStateFlow(RolePlayUiState(sessionId = sessionId))
     val uiState: StateFlow<RolePlayUiState> = _uiState.asStateFlow()
@@ -204,6 +206,7 @@ class RolePlayViewModel @Inject constructor(
                         hasAnyLlm = creds.hasAzureFoundry || creds.hasGemini
                     )
                 }
+                maybeAutoSpeakInitialAiTurn()
             }
         }
         viewModelScope.launch {
@@ -298,17 +301,26 @@ class RolePlayViewModel @Inject constructor(
                 )
             }
 
+            sessionLoaded = true
             if (chatMessages.isEmpty()) {
                 generateOpeningAiTurn(config)
             } else {
-                val firstAi = chatMessages.firstOrNull { !it.isUser }
-                if (firstAi != null && chatMessages.size == 1 && creds.hasAzureSpeech) {
-                    playChineseTts(firstAi.hanzi, slow = false)
-                }
+                maybeAutoSpeakInitialAiTurn()
                 if (creds.hasGemini || creds.hasAzureFoundry) {
                     repairCorruptedMessageTranslations(chatMessages)
                 }
             }
+        }
+    }
+
+    private fun maybeAutoSpeakInitialAiTurn() {
+        if (!sessionLoaded || hasAutoSpokenOpening || !latestCreds.hasAzureSpeech || _uiState.value.isAiTyping) {
+            return
+        }
+        val aiToSpeak = _uiState.value.latestAiMessage ?: return
+        if (aiToSpeak.hanzi.isNotBlank()) {
+            hasAutoSpokenOpening = true
+            playChineseTts(aiToSpeak.hanzi, slow = false)
         }
     }
 
@@ -371,6 +383,10 @@ class RolePlayViewModel @Inject constructor(
                 )
             }
             persistMessage(msg)
+            if (latestCreds.hasAzureSpeech) {
+                hasAutoSpokenOpening = true
+                playChineseTts(fallbackText, slow = false)
+            }
             return
         }
 
@@ -401,6 +417,7 @@ class RolePlayViewModel @Inject constructor(
                 persistMessage(aiMsg)
                 persistMetaState()
                 if (latestCreds.hasAzureSpeech) {
+                    hasAutoSpokenOpening = true
                     playChineseTts(aiMsg.hanzi, slow = false)
                 }
             }.onFailure { err ->
@@ -1309,7 +1326,7 @@ class RolePlayViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        audioPlayer.stop()
+        audioPlayer.stopByPrefix("rp_")
         audioRecorderManager.cancelRecording()
         super.onCleared()
     }

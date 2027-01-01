@@ -40,11 +40,22 @@ class AppPreferencesRepository @Inject constructor(
         val DRIVE_AUTO_OFFLOAD = booleanPreferencesKey("drive_auto_offload_wifi_only")
         val LAST_DRIVE_SYNC_MS = longPreferencesKey("last_drive_sync_ms")
         val TTS_NORMAL_RATE_PERCENT = intPreferencesKey("tts_normal_rate_percent")
+        val CACHED_COACH_SUMMARY_JSON = stringPreferencesKey("cached_coach_summary_json")
+        val CACHED_COACH_FINGERPRINT = stringPreferencesKey("cached_coach_fingerprint")
+        val BOOK_PROGRESS_JSON = stringPreferencesKey("book_progress_json")
     }
 
     @Volatile
     var latestTtsNormalRatePercent: Int = AppPreferences.DEFAULT_TTS_NORMAL_RATE_PERCENT
         private set
+
+    val cachedCoachSummaryFlow: Flow<Pair<String, String>> = context.prefsDataStore.data.map { prefs ->
+        (prefs[Keys.CACHED_COACH_FINGERPRINT].orEmpty()) to (prefs[Keys.CACHED_COACH_SUMMARY_JSON].orEmpty())
+    }
+
+    val bookProgressJsonFlow: Flow<String> = context.prefsDataStore.data.map { prefs ->
+        prefs[Keys.BOOK_PROGRESS_JSON].orEmpty()
+    }
 
     val preferences: Flow<AppPreferences> = context.prefsDataStore.data.map { prefs ->
         val ttsRate = (prefs[Keys.TTS_NORMAL_RATE_PERCENT] ?: AppPreferences.DEFAULT_TTS_NORMAL_RATE_PERCENT)
@@ -126,6 +137,19 @@ class AppPreferencesRepository @Inject constructor(
     suspend fun setLastDriveSync(epochMs: Long) {
         context.prefsDataStore.edit { prefs ->
             prefs[Keys.LAST_DRIVE_SYNC_MS] = epochMs
+        }
+    }
+
+    suspend fun saveCachedCoachSummary(fingerprint: String, summaryJson: String) {
+        context.prefsDataStore.edit { prefs ->
+            prefs[Keys.CACHED_COACH_FINGERPRINT] = fingerprint
+            prefs[Keys.CACHED_COACH_SUMMARY_JSON] = summaryJson
+        }
+    }
+
+    suspend fun saveBookProgressJson(progressJson: String) {
+        context.prefsDataStore.edit { prefs ->
+            prefs[Keys.BOOK_PROGRESS_JSON] = progressJson
         }
     }
 }
