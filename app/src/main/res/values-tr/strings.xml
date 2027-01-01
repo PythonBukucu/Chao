@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CHAO Mandarin</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_practice">Pratik</string>
+    <string name="nav_review">Tekrar</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Sıfırdan Başla · HSK 0 → 1</string>
+    <string name="home_subtitle">Kişisel Mandarin AI Konuşma ve Ton Koçun</string>
+    <string name="home_api_banner_missing_title">API Kurulumunu Tamamla</string>
+    <string name="home_api_banner_missing_body">Ses puanlama ve canlı sohbet için Ayarlar ekranından Azure Speech ve Gemini Free (gemini-3.5-flash-lite) anahtarlarını gir.</string>
+    <string name="home_api_banner_ready_title">Konuşmaya Hazır</string>
+    <string name="home_api_banner_ready_body">Şifreli API anahtarların bu cihazda güvenle kaydedildi.</string>
+    <string name="home_open_settings">Ayarları Aç</string>
+    <string name="home_demo_section_title">CHAO Canlı Arayüz Önizleme</string>
+    <string name="home_demo_section_hint">Pinyin / Çeviri butonlarını dene veya altı noktalı herhangi bir kelimeye dokunarak koyu sözlük penceresini aç.</string>
+    <string name="home_demo_translation">Onun babası Çinli mi?</string>
+    <string name="home_demo_score_label">Ton ve Telaffuz Puanı</string>
+    <string name="home_demo_ai_analysis">AI Analiz</string>
+    <string name="home_demo_popover_hint">Kapatmak için kelimeye tekrar veya dışına dokun</string>
+    <string name="home_demo_saved">Tekrar defterine eklendi</string>
+    <string name="home_toggle_pinyin">Pinyin</string>
+    <string name="home_toggle_translation">Çeviri</string>
+    <string name="home_roadmap_title">Öğrenme Modülleri</string>
+    <string name="home_module_tone_camp_title">Pinyin &amp; 4 Ton Kampı</string>
+    <string name="home_module_tone_camp_desc">Sıfırdan başlayanlar için canlı F0 perde eğrisi ve ton çiftleri koçu.</string>
+    <string name="home_module_guided_title">Rehberli Konuşma &amp; Boşluk Doldurma</string>
+    <string name="home_module_guided_desc">Anlık yeşil/kırmızı karakter puanlamalı HSK 1 cümle kurma pratiği.</string>
+    <string name="home_module_roleplay_title">Rol Yapma &amp; Özel Senaryolar</string>
+    <string name="home_module_roleplay_desc">Görev listesi, FSRS hafıza ve ipuçlarıyla düşük gecikmeli Gemini Free (gemini-3.5-flash-lite, $0) sohbeti.</string>
+    <string name="phase_badge_1">Faz 1</string>
+    <string name="phase_badge_2">Faz 2</string>
+    <string name="phase_badge_3">Faz 3</string>
+    <string name="phase_badge_4">Faz 4</string>
+
+    <!-- Placeholders / Legacy Keys -->
+    <string name="practice_title">Pratik</string>
+    <string name="practice_subtitle">Rehberli alıştırmalar, Pinyin Ton Kampı ve Rol Yapma.</string>
+    <string name="practice_card_1_title">Faz 1 · Ses &amp; Ton Motoru</string>
+    <string name="practice_card_1_desc">Galaxy S23 VOICE_RECOGNITION kayıt, Azure Speech S0/F0 değerlendirme, Kotlin pYIN F0 grafiği ve HSK 1 boşluk doldurma.</string>
+    <string name="practice_card_2_title">Faz 2 · Serbest Rol Yapma</string>
+    <string name="practice_card_2_desc">Özel Senaryolar, görev listesi, yavaş kaplumbağa ses (0.7×), 3 hatlı düşük gecikmeli Gemini Free (gemini-3.5-flash-lite) sohbeti, düzeltme kartları ve 💡 ipuçları.</string>
+    <string name="practice_card_3_title">Faz 3 · Sözlük &amp; HSK 1 Müfredatı</string>
+    <string name="practice_card_3_desc">Yerel Basitleştirilmiş CC-CEDICT penceresi, önbellekli AI Analiz ve 12 kademeli HSK 1 ünitesi.</string>
+
+    <string name="review_title">Tekrar &amp; Hafıza</string>
+    <string name="review_subtitle">FSRS aralıklı tekrar, kronik hata defteri ve Drive arşivi.</string>
+    <string name="review_card_1_title">FSRS Kelime Defteri</string>
+    <string name="review_card_1_desc">Yıldızlanan kelimeler sonraki AI sohbetlerine otomatik hedef kelime (i+1) olarak eklenir.</string>
+    <string name="review_card_2_title">Kronik Hata &amp; Ton Defteri</string>
+    <string name="review_card_2_desc">Karıştırılan ton çiftlerini (ör. T2–T3) ve tekrarlayan gramer hatalarını Room SQLite\'ta tutar.</string>
+    <string name="review_card_3_title">Google Drive Otomatik Yedekleme</string>
+    <string name="review_card_3_desc">Eski ses kayıtlarını sıkıştırıp 2 TB Google One Drive alanına arşivler; Galaxy S23\'te yer kaplamaz.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_subtitle">Anahtarlar Android Keystore AES-256-GCM ile cihazında şifreli saklanır.</string>
+    <string name="settings_section_general">Dil &amp; Görünüm</string>
+    <string name="settings_language_label">Uygulama Dili</string>
+    <string name="settings_language_tr">Türkçe</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_theme_label">Tema</string>
+    <string name="settings_theme_light">CHAO Açık</string>
+    <string name="settings_theme_dark">AMOLED Koyu</string>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_show_pinyin_default">Pinyin varsayılan olarak açık olsun</string>
+    <string name="settings_show_translation_default">Çeviri varsayılan olarak açık olsun</string>
+
+    <string name="settings_section_azure_speech">1. Azure AI Speech (Zorunlu)</string>
+    <string name="settings_azure_speech_hint">Türkiye için en iyi bölgeler: swedencentral &gt; westeurope &gt; germanywestcentral. Önce Azure for Students izinli 5 bölge politikanı kontrol et.</string>
+    <string name="settings_azure_key_label">Azure Speech KEY 1</string>
+    <string name="settings_azure_region_label">Region Kodu</string>
+    <string name="settings_azure_tier_label">Katman Seçimi</string>
+    <string name="settings_azure_tier_s0">Standard S0 (HD sesler)</string>
+    <string name="settings_azure_tier_f0">Free F0 ($0 kredi)</string>
+
+    <string name="settings_section_gemini">2. Google AI Studio — Gemini Free (Ana · Zorunlu)</string>
+    <string name="settings_gemini_hint">Seçenek B ($0, kartsız): düşük gecikmeli sohbet, gramer düzeltme, kelime analizi ve ton çapraz kontrolü için MINIMAL düşünmeli gemini-3.5-flash-lite kullan.</string>
+    <string name="settings_gemini_key_label">Gemini API Anahtarı (AIza…)</string>
+    <string name="settings_gemini_model_label">Gemini Modeli</string>
+
+    <string name="settings_section_azure_foundry">Opsiyonel / Gelişmiş: Azure AI Foundry (Tier 0)</string>
+    <string name="settings_azure_foundry_hint">Seçenek B için gerekli değildir. İleride öğrenci kredili yedek LLM istersen Doğrudan Azure\'dan gpt-4.1-mini (GlobalStandard, 200K TPM) seç.</string>
+    <string name="settings_foundry_endpoint_label">Endpoint URL</string>
+    <string name="settings_foundry_key_label">Foundry API Anahtarı</string>
+    <string name="settings_foundry_deployment_label">Deployment / Model Adı</string>
+
+    <string name="settings_section_routing">3. AI Yönlendirme &amp; Galaxy S23 Ses</string>
+    <string name="settings_llm_mode_label">LLM Yönlendirme Modu</string>
+    <string name="settings_llm_auto">Otomatik Hibrit</string>
+    <string name="settings_llm_foundry">Azure Foundry</string>
+    <string name="settings_llm_gemini">Gemini Free</string>
+    <string name="settings_audio_source_label">Mikrofon Ses Kaynağı</string>
+    <string name="settings_audio_source_hint">VOICE_RECOGNITION, Samsung otomatik kazanç işlemesinin Mandarin ton eğrisini bozmasını önler.</string>
+    <string name="settings_audio_voice_rec">VOICE_RECOGNITION</string>
+    <string name="settings_audio_unprocessed">UNPROCESSED</string>
+
+    <string name="settings_test_connection">Bağlantıyı Test Et</string>
+    <string name="settings_testing">Test ediliyor…</string>
+    <string name="settings_save">Değişiklikleri Kaydet</string>
+    <string name="settings_saved_toast">Ayarlar cihazda şifreli olarak kaydedildi.</string>
+    <string name="settings_test_ok">Bağlandı · %1$d ms · %2$s</string>
+    <string name="settings_test_fail">Başarısız (%1$d ms) · %2$s</string>
+    <string name="settings_show_secret">Anahtarı göster</string>
+    <string name="settings_hide_secret">Anahtarı gizle</string>
+    <string name="settings_status_configured">Tanımlı</string>
+    <string name="settings_status_missing">Girilmedi</string>
+    <string name="settings_latency_architecture">Seçenek B · 3 Paralel Hat: Azure Speech + Kotlin pYIN F0 (~15 ms) → Gemini Free (gemini-3.5-flash-lite, MINIMAL düşünme) → Arka Plan Gramer &amp; 💡 İpuçları.</string>
+    <string name="settings_device_footer">Samsung Galaxy S23 için optimize edildi (arm64-v8a · Android 16 / One UI 8.5 · compileSdk 36)</string>
+
+    <!-- Phase 1: Ses, Ton Kampı & Rehberli Dersler -->
+    <string name="mic_speak_chinese">Çince Konuş</string>
+    <string name="mic_listening">Dinliyor… bitirmek için dokun</string>
+    <string name="mic_evaluating">Tonlar puanlanıyor…</string>
+    <string name="mic_stop">Durdur</string>
+    <string name="mic_permission_denied">Konuşma pratiği için mikrofon izni gerekli.</string>
+    <string name="action_skip">Geç</string>
+    <string name="action_next">İleri</string>
+    <string name="action_prev">Geri</string>
+    <string name="action_model">Model</string>
+    <string name="action_slow">0.7×</string>
+    <string name="action_you">Sen</string>
+    <string name="action_done">Tamam</string>
+    <string name="action_retry">Tekrar</string>
+    <string name="action_view_text">Metni gör</string>
+    <string name="action_hide_text">Gizle</string>
+    <string name="voice_female">Kadın</string>
+    <string name="voice_male">Erkek</string>
+
+    <string name="tone_chart_ideal">İdeal eğri</string>
+    <string name="tone_chart_you">Senin perden (F0)</string>
+    <string name="detail_sheet_title">Ton &amp; Telaffuz Detayı</string>
+    <string name="detail_expected_tone">Beklenen ton: %1$s</string>
+    <string name="detail_heard_tone">Duyulan ton: %1$s</string>
+    <string name="detail_tone_unclear">Belirsiz</string>
+    <string name="detail_accuracy_short">Doğruluk %1$d</string>
+    <string name="detail_tone_short">Ton %1$d</string>
+    <string name="detail_no_f0_hint">Bu hecede yeterli sesli perde algılanamadı. Mikrofona biraz daha yakın ve net konuş.</string>
+    <string name="sandhi_33">Ton Sandhi (3+3 → 2+3): İlk 3. ton konuşmada doğal olarak 2. ton gibi yükselir.</string>
+    <string name="sandhi_bu">Ton Sandhi (不 → bú): 4. ton önünde 不 2. tona yükselir.</string>
+    <string name="sandhi_yi_t4">Ton Sandhi (一 → yí): 4. ton önünde 一 2. tona yükselir.</string>
+    <string name="sandhi_yi_t123">Ton Sandhi (一 → yì): 1, 2 veya 3. ton önünde 一 4. tona düşer.</string>
+    <string name="sandhi_half_third">Yarım 3. Ton (21): Başka bir ton önünde alçakta kalır; tekrar yükselmene gerek yok.</string>
+
+    <string name="tone_camp_title">Pinyin &amp; 4 Ton Kampı</string>
+    <string name="tone_camp_tab_basic">4 Ton</string>
+    <string name="tone_camp_tab_pairs">Ton Çiftleri</string>
+    <string name="tone_camp_tab_tricky">Zor Sesler</string>
+    <string name="tone_camp_card_counter">%1$d / %2$d</string>
+    <string name="tone_camp_local_mode_note">Yerel F0 modu aktif (tam doğruluk puanı ve HD ses için Ayarlar\'a Azure Speech anahtarını ekle).</string>
+    <string name="tts_needs_azure">HD model sesini dinlemek için Ayarlar\'dan Azure Speech anahtarını ve region kodunu gir.</string>
+
+    <string name="practice_hub_tone_camp_cta">Ton Kampını Aç</string>
+    <string name="practice_hub_lessons_title">HSK 1 Rehberli Konuşma</string>
+    <string name="practice_hub_lesson_meta">HSK %1$d · %2$d adım</string>
+    <string name="practice_hub_coming_soon">Faz 2\'de gelecek</string>
+
+    <string name="guided_fill_hint">Önce doğru kelime çipine dokun, sonra tam cümleyi sesli oku.</string>
+    <string name="guided_choice_wrong">Tekrar dene — alttaki anlam ipucuna bak.</string>
+    <string name="guided_hidden_placeholder">Önce dinle, gerekirse Metni gör\'e dokun.</string>
+    <string name="guided_tap_badge_hint">Ton grafiği için puan rozetine veya bir karaktere dokun</string>
+    <string name="guided_summary_title">Ders Tamamlandı!</string>
+    <string name="guided_summary_avg">Ortalama Puan: %1$d / 100</string>
+    <string name="guided_summary_steps">Tamamlanan: %1$d / %2$d adım</string>
+    <string name="guided_summary_weak_title">Tekrar çalışılacak karakterler</string>
+    <string name="guided_summary_all_great">Bu derste ton kontrolün harika!</string>
+    <string name="guided_back_to_hub">Pratik Merkezine Dön</string>
+    <string name="guided_audio_mode_azure">Azure + F0</string>
+    <string name="guided_audio_mode_local">Yalnızca Yerel F0</string>
+    <string name="home_start_now">Başla →</string>
+
+    <!-- Faz 2: Özel Senaryolar & Rol Yapma -->
+    <string name="customize_title">Özel Senaryolar</string>
+    <string name="customize_scene_label">Sahne</string>
+    <string name="customize_scene_placeholder">ör. 问路, 点咖啡…</string>
+    <string name="customize_random">Rastgele</string>
+    <string name="customize_user_role_label">Senin rolün</string>
+    <string name="customize_ai_role_label">AI\'nın rolü</string>
+    <string name="customize_role_placeholder">Çince rol…</string>
+    <string name="customize_male_voice">Erkek ses</string>
+    <string name="customize_female_voice">Kadın ses</string>
+    <string name="customize_style_label">Konuşma Stili &amp; Seviye</string>
+    <string name="style_kouyu_casual">口语 Günlük</string>
+    <string name="style_kouyu_polite">礼貌 Kibar</string>
+    <string name="style_formal">正式 Resmî</string>
+    <string name="customize_start_conversation">Sohbeti başlat</string>
+    <string name="customize_history_title">Geçmiş Sohbetler</string>
+    <string name="customize_history_empty">Henüz rol yapma sohbeti yok. İlk senaryonu başlat!</string>
+    <string name="customize_history_resume">Devam Et</string>
+    <string name="customize_history_reuse">Konuyu Kullan</string>
+    <string name="practice_hub_roleplay_cta">Özel Senaryo Aç</string>
+
+    <string name="rp_title">Rol Yapma</string>
+    <string name="rp_checklist_title">Görev Listesi</string>
+    <string name="rp_improvement_suggestions">Düzeltme önerisi</string>
+    <string name="rp_natural_polish_title">Daha doğal ifade</string>
+    <string name="rp_detailed_explanation">Detaylı açıklama</string>
+    <string name="rp_formula_label">Kalıp</string>
+    <string name="rp_spoken_vs_bookish">Konuşma Dili (口语) vs Kitap Dili (书面语)</string>
+    <string name="rp_suggestions_title">Hızlı Cevap Önerileri</string>
+    <string name="rp_suggestions_empty">Öneriler bir sonraki AI yanıtından sonra görünür.</string>
+    <string name="rp_suggestion_target">Hedef Seç</string>
+    <string name="rp_suggestion_send">Gönder</string>
+    <string name="rp_locked_target_label">Pratik hedefi (ton puanı için mikrofona bas)</string>
+    <string name="rp_ai_thinking">Düşünüyor…</string>
+    <string name="rp_regenerate">Yanıtı yenile</string>
+    <string name="rp_stt_empty">Net konuşma algılanamadı. Mikrofona biraz daha yakın konuş.</string>
+    <string name="rp_needs_llm_key">Canlı sohbet için Ayarlar\'dan Gemini Free (gemini-3.5-flash-lite) anahtarını ekle.</string>
+    <string name="rp_helper_title">Türkçe Yardım &amp; Klavye</string>
+    <string name="rp_helper_subtitle">Doğal Çinceye çevirmek için Türkçe yaz/konuş veya doğrudan Çince gönder.</string>
+    <string name="rp_helper_placeholder">ör. Hesabı nasıl isterim?</string>
+    <string name="rp_helper_mic_label">Türkçe konuş</string>
+    <string name="rp_helper_translate_btn">Çince nasıl denir?</string>
+    <string name="rp_helper_send_direct">Çince gönder</string>
+
+    <!-- Faz 3: Çevrimdışı CC-CEDICT Sözlük & AI Kelime Analizi -->
+    <string name="analysis_cached_badge">Önbellekte</string>
+    <string name="analysis_offline_dict_label">Çevrimdışı Sözlük</string>
+    <string name="analysis_loading">Kelime ve kökler analiz ediliyor…</string>
+    <string name="analysis_core_title">Temel Anlam</string>
+    <string name="analysis_role_title">Bu Cümledeki Görevi</string>
+    <string name="analysis_components_title">Karakter &amp; Radikal (Kök) Analizi</string>
+    <string name="analysis_radical_label">Kök</string>
+    <string name="analysis_synonym_title">Eş Anlamlılar &amp; İnce Fark</string>
+    <string name="analysis_examples_title">Örnek Cümleler</string>
+    <string name="analysis_refresh_btn">AI Analizi Yenile</string>
+
+    <string name="dict_title">Sözlük &amp; HSK 1</string>
+    <string name="dict_count_badge">%1$d Basitleştirilmiş kayıt</string>
+    <string name="dict_search_hint">Hanzi, pinyin, Türkçe veya İngilizce ara…</string>
+    <string name="dict_unit_all">Tüm HSK 1</string>
+    <string name="dict_no_results">Eşleşen kayıt bulunamadı.</string>
+    <string name="home_module_dict_title">CC-CEDICT &amp; 160 HSK 1 Kelimesi</string>
+    <string name="home_module_dict_desc">121B+ çevrimdışı Basitleştirilmiş sözlük, önbellekli AI Analiz ve 12 HSK 1 ünitesi.</string>
+    <string name="practice_hub_dict_cta">Sözlüğü Aç</string>
+
+    <!-- Faz 4: Özet, FSRS Hafıza & Google Drive Yedekleme -->
+    <string name="summary_title">Oturum Özeti</string>
+    <string name="summary_short_btn">Özet</string>
+    <string name="summary_meta_line">HSK %1$d · %2$d mesaj</string>
+    <string name="summary_status_drive">Drive\'a arşivlendi</string>
+    <string name="summary_status_local">Cihazda kayıtlı</string>
+    <string name="summary_corrections_title">Gramer &amp; Doğallık Notları</string>
+    <string name="summary_no_corrections">Bu oturumda ifadelerin oldukça doğal!</string>
+    <string name="summary_weak_tones_title">Zayıf Tonlar &amp; Karakterler</string>
+    <string name="summary_no_weak_tones">Bu oturumda ton kontrolün çok iyiydi!</string>
+    <string name="summary_archive_drive_btn">Şimdi Drive\'a Arşivle</string>
+
+    <string name="review_tab_cards">Kartlar</string>
+    <string name="review_tab_mistakes">Hatalar</string>
+    <string name="review_tab_sessions">Geçmiş</string>
+    <string name="review_due_summary">%1$d tekrar bekliyor · %2$d yıldızlı</string>
+    <string name="review_hsk_mastery_label">HSK 1 Ustalığı (Kararlılık ≥ 7g)</string>
+    <string name="review_empty_deck">FSRS kart desteni oluşturmak için sohbet veya Sözlük\'te kelimeleri yıldızla.</string>
+    <string name="review_all_caught_up">Bugünlük tüm kartlar tamam! Harika iş.</string>
+    <string name="review_all_starred_title">Tüm Yıldızlı Kelimeler</string>
+    <string name="review_show_answer">Cevabı Göster</string>
+    <string name="fsrs_again">Tekrar</string>
+    <string name="fsrs_hard">Zor</string>
+    <string name="fsrs_good">İyi</string>
+    <string name="fsrs_easy">Kolay</string>
+    <string name="review_memory_title">Aktif AI Hafızası (i+1)</string>
+    <string name="review_memory_desc">Bu hedef kelimeler ve zayıf kalıplar yeni Rol Yapma sohbetlerine otomatik eklenir.</string>
+    <string name="review_tone_pairs_title">En Çok Karıştırılan Ton Çiftleri</string>
+    <string name="review_mistakes_list_title">Tekrarlayan Hata Defteri</string>
+    <string name="review_no_mistakes">Henüz kayıtlı hata yok.</string>
+    <string name="review_mark_resolved">Çözüldü</string>
+    <string name="review_no_sessions">Oturum geçmişini görmek için bir ders veya rol yapma tamamla.</string>
+
+    <string name="settings_section_drive_backup">4. Google Drive Yedekleme &amp; Depolama</string>
+    <string name="drive_section_hint">Yalnızca drive.file iznini kullanır (2 TB Google One Drive içinde ChaoMandarin_Backup/). Yerel WAV dosyaları yalnızca SHA-256 doğrulandıktan sonra silinir.</string>
+    <string name="drive_storage_summary">Kayıtlar: %1$s · Önbellek: %2$s · DB: %3$s</string>
+    <string name="drive_pending_sessions">Arşiv bekleyen %1$d oturum</string>
+    <string name="drive_last_sync">Son yedek: %1$s</string>
+    <string name="drive_connect_btn">Drive\'a Bağlan</string>
+    <string name="drive_disconnect_btn">Bağlantıyı Kes</string>
+    <string name="drive_archive_now_btn">Şimdi Arşivle</string>
+    <string name="drive_auto_offload_label">Wi-Fi\'da otomatik arşivle &amp; yer aç</string>
+    <string name="drive_connected_toast">Google Drive bağlandı (drive.file).</string>
+    <string name="drive_disconnected_toast">Google Drive bağlantısı kesildi.</string>
+    <string name="drive_reconnect_needed">Lütfen Ayarlar\'dan Google Drive\'a tekrar bağlan.</string>
+    <string name="backup_export_json">JSON Dışa Aktar</string>
+    <string name="backup_import_json">JSON İçe Aktar</string>
+    <string name="backup_clear_cache">TTS &amp; Geçici Ses Önbelleğini Temizle</string>
+</resources>

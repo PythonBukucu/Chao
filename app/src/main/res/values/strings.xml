@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CHAO Mandarin</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_review">Review</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Start from Zero · HSK 0 → 1</string>
+    <string name="home_subtitle">Personal Mandarin AI Speaking &amp; Tone Coach</string>
+    <string name="home_api_banner_missing_title">Finish API Setup</string>
+    <string name="home_api_banner_missing_body">Add your Azure Speech and Gemini Free (gemini-3.5-flash-lite) keys in Settings to unlock voice scoring and live chat.</string>
+    <string name="home_api_banner_ready_title">Ready to Speak</string>
+    <string name="home_api_banner_ready_body">Your encrypted API keys are configured on this device.</string>
+    <string name="home_open_settings">Open Settings</string>
+    <string name="home_demo_section_title">CHAO Interactive Preview</string>
+    <string name="home_demo_section_hint">Toggle Pinyin / Translation or tap any underlined word to preview the dark dictionary popover.</string>
+    <string name="home_demo_translation">Is his father Chinese?</string>
+    <string name="home_demo_score_label">Tone &amp; Pronunciation Score</string>
+    <string name="home_demo_ai_analysis">AI Analysis</string>
+    <string name="home_demo_popover_hint">Tap a word again or tap outside to close</string>
+    <string name="home_demo_saved">Saved to Review</string>
+    <string name="home_toggle_pinyin">Pinyin</string>
+    <string name="home_toggle_translation">Translation</string>
+    <string name="home_roadmap_title">Learning Modules</string>
+    <string name="home_module_tone_camp_title">Pinyin &amp; 4 Tones Camp</string>
+    <string name="home_module_tone_camp_desc">Live F0 pitch contour coach + tone pairs for absolute beginners.</string>
+    <string name="home_module_guided_title">Guided Speaking &amp; Fill-in</string>
+    <string name="home_module_guided_desc">HSK 1 sentence building with instant green/red character scoring.</string>
+    <string name="home_module_roleplay_title">Role Play &amp; Customize Topics</string>
+    <string name="home_module_roleplay_desc">Low-latency Gemini Free (gemini-3.5-flash-lite, $0) chat with checklist, FSRS memory &amp; tips.</string>
+    <string name="phase_badge_1">Phase 1</string>
+    <string name="phase_badge_2">Phase 2</string>
+    <string name="phase_badge_3">Phase 3</string>
+    <string name="phase_badge_4">Phase 4</string>
+
+    <!-- Placeholders / Legacy Keys -->
+    <string name="practice_title">Practice</string>
+    <string name="practice_subtitle">Guided drills, Pinyin Tone Camp, and Role Play.</string>
+    <string name="practice_card_1_title">Phase 1 · Audio &amp; Tone Engine</string>
+    <string name="practice_card_1_desc">Galaxy S23 VOICE_RECOGNITION recorder, Azure Speech S0/F0 assessment, Kotlin pYIN F0 pitch chart, and HSK 1 guided fill-in.</string>
+    <string name="practice_card_2_title">Phase 2 · Free Role Play</string>
+    <string name="practice_card_2_desc">Customize Topics, checklist, slow turtle playback (0.7×), 3-lane low-latency Gemini Free (gemini-3.5-flash-lite) chat, correction cards, and 💡 tips.</string>
+    <string name="practice_card_3_title">Phase 3 · Dictionary &amp; HSK 1</string>
+    <string name="practice_card_3_desc">Local Simplified CC-CEDICT popover, cached AI Analysis, and 12 structured HSK 1 units.</string>
+
+    <string name="review_title">Review &amp; Memory</string>
+    <string name="review_subtitle">FSRS spaced repetition, chronic mistake ledger, and Drive archive.</string>
+    <string name="review_card_1_title">FSRS Vocabulary Deck</string>
+    <string name="review_card_1_desc">Starred words automatically feed into future AI conversations as i+1 target vocabulary.</string>
+    <string name="review_card_2_title">Chronic Error &amp; Tone Ledger</string>
+    <string name="review_card_2_desc">Tracks tricky tone pairs (e.g., T2 vs T3) and recurring grammar patterns locally in Room SQLite.</string>
+    <string name="review_card_3_title">Google Drive Auto-Offload</string>
+    <string name="review_card_3_desc">Compresses old session audio and archives transcripts to your 2 TB Google One Drive to keep Galaxy S23 storage light.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Keys are encrypted on-device with Android Keystore AES-256-GCM.</string>
+    <string name="settings_section_general">Language &amp; Appearance</string>
+    <string name="settings_language_label">App Language</string>
+    <string name="settings_language_tr">Türkçe</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_light">CHAO Light</string>
+    <string name="settings_theme_dark">AMOLED Dark</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_show_pinyin_default">Show Pinyin by default</string>
+    <string name="settings_show_translation_default">Show translation by default</string>
+
+    <string name="settings_section_azure_speech">1. Azure AI Speech (Required)</string>
+    <string name="settings_azure_speech_hint">Best regions from Turkey: swedencentral &gt; westeurope &gt; germanywestcentral. Check your Azure for Students allowed regions policy first.</string>
+    <string name="settings_azure_key_label">Azure Speech KEY 1</string>
+    <string name="settings_azure_region_label">Region Identifier</string>
+    <string name="settings_azure_tier_label">Pricing Tier</string>
+    <string name="settings_azure_tier_s0">Standard S0 (HD voices)</string>
+    <string name="settings_azure_tier_f0">Free F0 ($0 credit)</string>
+
+    <string name="settings_section_gemini">2. Google AI Studio — Gemini Free (Primary · Required)</string>
+    <string name="settings_gemini_hint">Option B ($0, no credit card): use gemini-3.5-flash-lite with MINIMAL thinking for ultra-low-latency chat, grammar feedback, word analysis, and tone cross-checks.</string>
+    <string name="settings_gemini_key_label">Gemini API Key (AIza…)</string>
+    <string name="settings_gemini_model_label">Gemini Model</string>
+
+    <string name="settings_section_azure_foundry">Optional / Advanced: Azure AI Foundry (Tier 0)</string>
+    <string name="settings_azure_foundry_hint">Not required for Option B. If you later want a backup LLM using student credit, pick Direct from Azure gpt-4.1-mini (GlobalStandard, 200K TPM).</string>
+    <string name="settings_foundry_endpoint_label">Endpoint URL</string>
+    <string name="settings_foundry_key_label">Foundry API Key</string>
+    <string name="settings_foundry_deployment_label">Deployment / Model Name</string>
+
+    <string name="settings_section_routing">3. AI Routing &amp; Galaxy S23 Audio</string>
+    <string name="settings_llm_mode_label">LLM Routing Mode</string>
+    <string name="settings_llm_auto">Auto Hybrid</string>
+    <string name="settings_llm_foundry">Azure Foundry</string>
+    <string name="settings_llm_gemini">Gemini Free</string>
+    <string name="settings_audio_source_label">Microphone Audio Source</string>
+    <string name="settings_audio_source_hint">VOICE_RECOGNITION reduces Samsung AGC distortion on Mandarin pitch contours.</string>
+    <string name="settings_audio_voice_rec">VOICE_RECOGNITION</string>
+    <string name="settings_audio_unprocessed">UNPROCESSED</string>
+
+    <string name="settings_test_connection">Test Connection</string>
+    <string name="settings_testing">Testing…</string>
+    <string name="settings_save">Save Changes</string>
+    <string name="settings_saved_toast">Settings saved securely on device.</string>
+    <string name="settings_test_ok">Connected · %1$d ms · %2$s</string>
+    <string name="settings_test_fail">Failed (%1$d ms) · %2$s</string>
+    <string name="settings_show_secret">Show secret</string>
+    <string name="settings_hide_secret">Hide secret</string>
+    <string name="settings_status_configured">Configured</string>
+    <string name="settings_status_missing">Not set</string>
+    <string name="settings_latency_architecture">Option B · 3-Lane Pipeline: Azure Speech + Kotlin pYIN F0 (~15 ms) → Gemini Free (gemini-3.5-flash-lite, MINIMAL thinking) → Background Grammar &amp; 💡 Tips.</string>
+    <string name="settings_device_footer">Optimized for Samsung Galaxy S23 (arm64-v8a · Android 16 / One UI 8.5 · compileSdk 36)</string>
+
+    <!-- Phase 1: Audio, Tone Camp & Guided Lessons -->
+    <string name="mic_speak_chinese">Speak Chinese</string>
+    <string name="mic_listening">Listening… tap to stop</string>
+    <string name="mic_evaluating">Scoring tones…</string>
+    <string name="mic_stop">Stop</string>
+    <string name="mic_permission_denied">Microphone permission is required for speaking practice.</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_next">Next</string>
+    <string name="action_prev">Back</string>
+    <string name="action_model">Model</string>
+    <string name="action_slow">0.7×</string>
+    <string name="action_you">You</string>
+    <string name="action_done">Done</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_view_text">View text</string>
+    <string name="action_hide_text">Hide text</string>
+    <string name="voice_female">Female</string>
+    <string name="voice_male">Male</string>
+
+    <string name="tone_chart_ideal">Ideal contour</string>
+    <string name="tone_chart_you">Your pitch (F0)</string>
+    <string name="detail_sheet_title">Tone &amp; Pronunciation Detail</string>
+    <string name="detail_expected_tone">Expected tone: %1$s</string>
+    <string name="detail_heard_tone">Detected tone: %1$s</string>
+    <string name="detail_tone_unclear">Unclear</string>
+    <string name="detail_accuracy_short">Accuracy %1$d</string>
+    <string name="detail_tone_short">Tone %1$d</string>
+    <string name="detail_no_f0_hint">Not enough voiced pitch detected on this syllable. Speak slightly louder closer to the mic.</string>
+    <string name="sandhi_33">Tone Sandhi (3+3 → 2+3): First 3rd tone naturally rises like a 2nd tone.</string>
+    <string name="sandhi_bu">Tone Sandhi (不 → bú): Before a 4th tone, 不 rises to 2nd tone.</string>
+    <string name="sandhi_yi_t4">Tone Sandhi (一 → yí): Before a 4th tone, 一 rises to 2nd tone.</string>
+    <string name="sandhi_yi_t123">Tone Sandhi (一 → yì): Before tone 1, 2, or 3, 一 falls to 4th tone.</string>
+    <string name="sandhi_half_third">Half-3rd Tone (21): Stays low before another tone — no need to rise back up.</string>
+
+    <string name="tone_camp_title">Pinyin &amp; 4 Tones Camp</string>
+    <string name="tone_camp_tab_basic">4 Tones</string>
+    <string name="tone_camp_tab_pairs">Tone Pairs</string>
+    <string name="tone_camp_tab_tricky">Tricky Sounds</string>
+    <string name="tone_camp_card_counter">%1$d / %2$d</string>
+    <string name="tone_camp_local_mode_note">Local F0 mode active (add Azure Speech key in Settings for full accuracy scoring &amp; HD audio).</string>
+    <string name="tts_needs_azure">Add your Azure Speech key &amp; region in Settings to play HD model audio.</string>
+
+    <string name="practice_hub_tone_camp_cta">Open Tone Camp</string>
+    <string name="practice_hub_lessons_title">HSK 1 Guided Speaking</string>
+    <string name="practice_hub_lesson_meta">HSK %1$d · %2$d steps</string>
+    <string name="practice_hub_coming_soon">Coming in Phase 2</string>
+
+    <string name="guided_fill_hint">Tap the matching word chip first, then read the full sentence aloud.</string>
+    <string name="guided_choice_wrong">Try again — check the meaning below.</string>
+    <string name="guided_hidden_placeholder">Listen first, then tap View text if needed.</string>
+    <string name="guided_tap_badge_hint">Tap score badge or any character for tone chart</string>
+    <string name="guided_summary_title">Lesson Complete!</string>
+    <string name="guided_summary_avg">Average Score: %1$d / 100</string>
+    <string name="guided_summary_steps">Completed: %1$d / %2$d steps</string>
+    <string name="guided_summary_weak_title">Characters to revisit</string>
+    <string name="guided_summary_all_great">Great tone control across this lesson!</string>
+    <string name="guided_back_to_hub">Back to Practice</string>
+    <string name="guided_audio_mode_azure">Azure + F0</string>
+    <string name="guided_audio_mode_local">Local F0 only</string>
+    <string name="home_start_now">Start →</string>
+
+    <!-- Phase 2: Customize Topics & Role Play -->
+    <string name="customize_title">Customize Topics</string>
+    <string name="customize_scene_label">Scene</string>
+    <string name="customize_scene_placeholder">e.g. 问路, 点咖啡…</string>
+    <string name="customize_random">Random</string>
+    <string name="customize_user_role_label">Your role</string>
+    <string name="customize_ai_role_label">AI\'s role</string>
+    <string name="customize_role_placeholder">Role in Chinese…</string>
+    <string name="customize_male_voice">Male voice</string>
+    <string name="customize_female_voice">Female voice</string>
+    <string name="customize_style_label">Speaking Style &amp; Level</string>
+    <string name="style_kouyu_casual">口语 Everyday</string>
+    <string name="style_kouyu_polite">礼貌 Polite</string>
+    <string name="style_formal">正式 Formal</string>
+    <string name="customize_start_conversation">Start conversation</string>
+    <string name="customize_history_title">Past Conversations</string>
+    <string name="customize_history_empty">No role-play conversations yet. Start your first topic!</string>
+    <string name="customize_history_resume">Resume</string>
+    <string name="customize_history_reuse">Reuse Topic</string>
+    <string name="practice_hub_roleplay_cta">Customize Topics</string>
+
+    <string name="rp_title">Role play</string>
+    <string name="rp_checklist_title">Mission Checklist</string>
+    <string name="rp_improvement_suggestions">Improvement suggestions</string>
+    <string name="rp_natural_polish_title">More natural phrasing</string>
+    <string name="rp_detailed_explanation">Detailed explanation</string>
+    <string name="rp_formula_label">Pattern</string>
+    <string name="rp_spoken_vs_bookish">Spoken (口语) vs Textbook (书面语)</string>
+    <string name="rp_suggestions_title">Quick Reply Ideas</string>
+    <string name="rp_suggestions_empty">Reply ideas appear after the next AI turn.</string>
+    <string name="rp_suggestion_target">Lock Target</string>
+    <string name="rp_suggestion_send">Send</string>
+    <string name="rp_locked_target_label">Practice target (tap mic to score tones)</string>
+    <string name="rp_ai_thinking">Thinking…</string>
+    <string name="rp_regenerate">Regenerate reply</string>
+    <string name="rp_stt_empty">Could not catch clear speech. Try speaking closer to the mic.</string>
+    <string name="rp_needs_llm_key">Add your Gemini Free (gemini-3.5-flash-lite) key in Settings for live chat.</string>
+    <string name="rp_helper_title">Native Helper &amp; Keyboard</string>
+    <string name="rp_helper_subtitle">Type or speak in English / Chinese to translate into natural Mandarin.</string>
+    <string name="rp_helper_placeholder">e.g. How do I ask for the bill?</string>
+    <string name="rp_helper_mic_label">Speak in English</string>
+    <string name="rp_helper_translate_btn">How to say in Chinese?</string>
+    <string name="rp_helper_send_direct">Send Chinese</string>
+
+    <!-- Phase 3: Offline CC-CEDICT Dictionary & AI Word Analysis -->
+    <string name="analysis_cached_badge">Cached</string>
+    <string name="analysis_offline_dict_label">Offline Dictionary</string>
+    <string name="analysis_loading">Analyzing word &amp; radicals…</string>
+    <string name="analysis_core_title">Core Meaning</string>
+    <string name="analysis_role_title">Role in This Sentence</string>
+    <string name="analysis_components_title">Character &amp; Radical Breakdown</string>
+    <string name="analysis_radical_label">Radical</string>
+    <string name="analysis_synonym_title">Synonyms &amp; Nuance</string>
+    <string name="analysis_examples_title">Example Sentences</string>
+    <string name="analysis_refresh_btn">Refresh AI Analysis</string>
+
+    <string name="dict_title">Dictionary &amp; HSK 1</string>
+    <string name="dict_count_badge">%1$d Simplified entries</string>
+    <string name="dict_search_hint">Search Hanzi, pinyin, Turkish or English…</string>
+    <string name="dict_unit_all">All HSK 1</string>
+    <string name="dict_no_results">No matching entries found.</string>
+    <string name="home_module_dict_title">CC-CEDICT &amp; 160 HSK 1 Words</string>
+    <string name="home_module_dict_desc">121K+ offline Simplified dictionary with cached AI Analysis &amp; 12 HSK 1 units.</string>
+    <string name="practice_hub_dict_cta">Open Dictionary</string>
+
+    <!-- Phase 4: Summary, FSRS Memory & Google Drive Backup -->
+    <string name="summary_title">Session Summary</string>
+    <string name="summary_short_btn">Summary</string>
+    <string name="summary_meta_line">HSK %1$d · %2$d messages</string>
+    <string name="summary_status_drive">Archived on Drive</string>
+    <string name="summary_status_local">Stored on device</string>
+    <string name="summary_corrections_title">Grammar &amp; Naturalness Notes</string>
+    <string name="summary_no_corrections">Clean phrasing throughout this session!</string>
+    <string name="summary_weak_tones_title">Weak Tones &amp; Characters</string>
+    <string name="summary_no_weak_tones">Strong tone control across this session!</string>
+    <string name="summary_archive_drive_btn">Archive to Drive Now</string>
+
+    <string name="review_tab_cards">Cards</string>
+    <string name="review_tab_mistakes">Mistakes</string>
+    <string name="review_tab_sessions">Sessions</string>
+    <string name="review_due_summary">%1$d due · %2$d starred</string>
+    <string name="review_hsk_mastery_label">HSK 1 Mastery (Stability ≥ 7d)</string>
+    <string name="review_empty_deck">Star words in chat or Dictionary to build your FSRS flashcard deck.</string>
+    <string name="review_all_caught_up">All caught up for now! Great job.</string>
+    <string name="review_all_starred_title">All Starred Words</string>
+    <string name="review_show_answer">Show Answer</string>
+    <string name="fsrs_again">Again</string>
+    <string name="fsrs_hard">Hard</string>
+    <string name="fsrs_good">Good</string>
+    <string name="fsrs_easy">Easy</string>
+    <string name="review_memory_title">Active AI Memory (i+1)</string>
+    <string name="review_memory_desc">These target words and weak patterns are automatically injected into new Role Play conversations.</string>
+    <string name="review_tone_pairs_title">Most Confused Tone Pairs</string>
+    <string name="review_mistakes_list_title">Recurring Mistakes Ledger</string>
+    <string name="review_no_mistakes">No recorded mistakes yet.</string>
+    <string name="review_mark_resolved">Mark resolved</string>
+    <string name="review_no_sessions">Complete a guided lesson or role play to see your session history.</string>
+
+    <string name="settings_section_drive_backup">4. Google Drive Backup &amp; Storage</string>
+    <string name="drive_section_hint">Uses non-sensitive drive.file scope only (ChaoMandarin_Backup/ in your 2 TB Google One Drive). Local WAVs are deleted only after SHA-256 verification.</string>
+    <string name="drive_storage_summary">Recordings: %1$s · Cache: %2$s · DB: %3$s</string>
+    <string name="drive_pending_sessions">%1$d session(s) pending archive</string>
+    <string name="drive_last_sync">Last synced: %1$s</string>
+    <string name="drive_connect_btn">Connect Drive</string>
+    <string name="drive_disconnect_btn">Disconnect</string>
+    <string name="drive_archive_now_btn">Archive Now</string>
+    <string name="drive_auto_offload_label">Auto-archive on Wi-Fi &amp; free space</string>
+    <string name="drive_connected_toast">Google Drive connected (drive.file).</string>
+    <string name="drive_disconnected_toast">Google Drive disconnected.</string>
+    <string name="drive_reconnect_needed">Please reconnect Google Drive in Settings.</string>
+    <string name="backup_export_json">Export JSON</string>
+    <string name="backup_import_json">Import JSON</string>
+    <string name="backup_clear_cache">Clear TTS &amp; Restored Audio Cache</string>
+</resources>
