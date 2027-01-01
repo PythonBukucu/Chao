@@ -43,8 +43,14 @@ data class AppPreferences(
     val learnerHskLevel: Int = 0,
     val driveConnected: Boolean = false,
     val driveAutoOffloadWifiOnly: Boolean = false,
-    val lastDriveSyncEpochMs: Long = 0L
-)
+    val lastDriveSyncEpochMs: Long = 0L,
+    val ttsNormalRatePercent: Int = DEFAULT_TTS_NORMAL_RATE_PERCENT
+) {
+    companion object {
+        const val DEFAULT_TTS_NORMAL_RATE_PERCENT = -20
+        val TTS_RATE_OPTIONS = listOf(-30, -20, -10, 0)
+    }
+}
 
 data class ApiCredentials(
     val azureSpeechKey: String = "",

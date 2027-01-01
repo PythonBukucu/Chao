@@ -1,6 +1,7 @@
 package com.chao.mandarin.data.ai
 
 import com.chao.mandarin.core.audio.TtsAudioCache
+import com.chao.mandarin.data.local.AppPreferencesRepository
 import com.chao.mandarin.domain.model.AzureSpeechTier
 import com.chao.mandarin.domain.model.VoiceGender
 import kotlinx.coroutines.Dispatchers
@@ -65,11 +66,25 @@ data class AlignedCharTiming(
  * - Neural / DragonHD Flash TTS with 25 MB local LRU caching and safe fallback to standard Neural voices
  */
 @Singleton
-class AzureSpeechClient @Inject constructor(
+class AzureSpeechClient internal constructor(
     private val client: OkHttpClient,
     private val json: Json,
-    private val ttsAudioCache: TtsAudioCache
+    private val ttsAudioCache: TtsAudioCache,
+    private val normalRatePercentProvider: () -> Int = { DEFAULT_NORMAL_RATE_PERCENT }
 ) {
+    @Inject
+    constructor(
+        client: OkHttpClient,
+        json: Json,
+        ttsAudioCache: TtsAudioCache,
+        preferencesRepository: AppPreferencesRepository
+    ) : this(
+        client = client,
+        json = json,
+        ttsAudioCache = ttsAudioCache,
+        normalRatePercentProvider = { preferencesRepository.latestTtsNormalRatePercent }
+    )
+
     private val ssmlMediaType = "application/ssml+xml".toMediaType()
 
     suspend fun assessPronunciation(
@@ -151,8 +166,8 @@ class AzureSpeechClient @Inject constructor(
 
     /**
      * Synthesizes Mandarin speech to an MP3 file cached in [TtsAudioCache].
-     * Automatically falls back from DragonHDFlashLatestNeural to standard Xiaoxiao/Yunxi Neural
-     * when the region/tier rejects HD synthesis (HTTP 400/404).
+     * Uses standard Neural voices (Xiaoxiao/Yunxi) with explicit SSML <prosody rate="...">
+     * on both normal and slow playback for calm, learner-friendly pacing.
      */
     suspend fun synthesizeToCachedFile(
         key: String,
@@ -167,39 +182,20 @@ class AzureSpeechClient @Inject constructor(
             require(cleanText.isNotEmpty()) { "TTS text is empty" }
             require(key.isNotBlank() && region.isNotBlank()) { "Azure Speech key/region missing" }
 
-            val (primaryVoice, primarySsml) = buildTtsSsml(
+            val normalRate = normalRatePercentProvider()
+            val effectiveRate = computeEffectiveRatePercent(normalRate, slow)
+            val (voiceName, ssml) = buildTtsSsml(
                 text = cleanText,
                 gender = gender,
                 slow = slow,
                 tier = tier,
-                forceStandardVoice = false
+                normalRatePercent = normalRate
             )
-            val primaryCacheKey = ttsAudioCache.cacheKey(cleanText, primaryVoice, slow)
-            ttsAudioCache.get(primaryCacheKey)?.let { return@runCatching it }
+            val cacheKey = ttsAudioCache.cacheKey(cleanText, voiceName, effectiveRate)
+            ttsAudioCache.get(cacheKey)?.let { return@runCatching it }
 
-            val primaryResult = fetchTtsAudio(key.trim(), region.trim().lowercase(), primarySsml)
-            if (primaryResult.isSuccess) {
-                return@runCatching ttsAudioCache.put(primaryCacheKey, primaryResult.getOrThrow())
-            }
-
-            // Fallback to standard Neural voice if DragonHD failed (400/404/unsupported region)
-            val err = primaryResult.exceptionOrNull()?.message.orEmpty()
-            val shouldFallback = tier == AzureSpeechTier.STANDARD_S0 && !slow &&
-                (err.contains("HTTP 400") || err.contains("HTTP 404") || err.contains("HTTP 403"))
-            if (!shouldFallback) throw primaryResult.exceptionOrNull()!!
-
-            val (fallbackVoice, fallbackSsml) = buildTtsSsml(
-                text = cleanText,
-                gender = gender,
-                slow = slow,
-                tier = tier,
-                forceStandardVoice = true
-            )
-            val fallbackCacheKey = ttsAudioCache.cacheKey(cleanText, fallbackVoice, slow)
-            ttsAudioCache.get(fallbackCacheKey)?.let { return@runCatching it }
-
-            val bytes = fetchTtsAudio(key.trim(), region.trim().lowercase(), fallbackSsml).getOrThrow()
-            ttsAudioCache.put(fallbackCacheKey, bytes)
+            val bytes = fetchTtsAudio(key.trim(), region.trim().lowercase(), ssml).getOrThrow()
+            ttsAudioCache.put(cacheKey, bytes)
         }
     }
 
@@ -210,7 +206,7 @@ class AzureSpeechClient @Inject constructor(
             .post(ssml.toRequestBody(ssmlMediaType))
             .header("Ocp-Apim-Subscription-Key", key)
             .header("X-Microsoft-OutputFormat", "audio-24khz-48kbitrate-mono-mp3")
-            .header("User-Agent", "ChaoMandarinAndroid")
+            .header("User-Agent", "TalkieMandarinAndroid")
             .build()
 
         client.newCall(request).execute().use { response ->
@@ -226,30 +222,35 @@ class AzureSpeechClient @Inject constructor(
 
     companion object {
         const val WAV_CONTENT_TYPE = "audio/wav; codecs=audio/pcm; samplerate=16000"
+        const val DEFAULT_NORMAL_RATE_PERCENT = -20
         private val defaultJson = Json { ignoreUnknownKeys = true; isLenient = true }
 
+        fun computeEffectiveRatePercent(normalRatePercent: Int, slow: Boolean): Int {
+            val clampedNormal = normalRatePercent.coerceIn(-40, 10)
+            return if (slow) (clampedNormal - 22).coerceIn(-50, -30) else clampedNormal
+        }
+
         /**
-         * Builds the voice name and SSML body.
-         * IMPORTANT: DragonHD voices do NOT support <prosody>; only standard Neural voices use <prosody rate="-30%">.
+         * Builds the voice name and SSML body using standard Neural voices so SSML <prosody>
+         * is always honored (unlike DragonHDFlash, which speaks rapidly and ignores <prosody>).
          */
         fun buildTtsSsml(
             text: String,
             gender: VoiceGender,
             slow: Boolean,
-            tier: AzureSpeechTier,
-            forceStandardVoice: Boolean = false
+            tier: AzureSpeechTier = AzureSpeechTier.STANDARD_S0,
+            normalRatePercent: Int = DEFAULT_NORMAL_RATE_PERCENT
         ): Pair<String, String> {
-            val useHd = tier == AzureSpeechTier.STANDARD_S0 && !slow && !forceStandardVoice
-            val voiceName = when {
-                useHd && gender == VoiceGender.FEMALE -> "zh-CN-Xiaoxiao:DragonHDFlashLatestNeural"
-                useHd && gender == VoiceGender.MALE -> "zh-CN-Yunxi:DragonHDFlashLatestNeural"
-                gender == VoiceGender.FEMALE -> "zh-CN-XiaoxiaoNeural"
-                else -> "zh-CN-YunxiNeural"
+            val voiceName = when (gender) {
+                VoiceGender.FEMALE -> "zh-CN-XiaoxiaoNeural"
+                VoiceGender.MALE -> "zh-CN-YunxiNeural"
             }
 
+            val ratePercent = computeEffectiveRatePercent(normalRatePercent, slow)
             val escaped = escapeXml(text)
-            val content = if (slow) {
-                "<prosody rate=\"-30%\">$escaped</prosody>"
+            val content = if (ratePercent != 0) {
+                val rateAttr = if (ratePercent > 0) "+$ratePercent%" else "$ratePercent%"
+                "<prosody rate=\"$rateAttr\">$escaped</prosody>"
             } else {
                 escaped
             }

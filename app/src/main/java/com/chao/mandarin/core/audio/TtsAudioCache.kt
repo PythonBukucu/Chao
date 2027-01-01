@@ -28,11 +28,14 @@ class TtsAudioCache private constructor(
         cacheDirProvider().apply { mkdirs() }
     }
 
-    fun cacheKey(text: String, voiceName: String, slow: Boolean): String {
-        val input = "$voiceName|$slow|$text"
+    fun cacheKey(text: String, voiceName: String, ratePercent: Int): String {
+        val input = "$voiceName|rate=$ratePercent|$text"
         val digest = MessageDigest.getInstance("SHA-256").digest(input.toByteArray(Charsets.UTF_8))
         return digest.joinToString("") { "%02x".format(it) }
     }
+
+    fun cacheKey(text: String, voiceName: String, slow: Boolean): String =
+        cacheKey(text, voiceName, if (slow) -42 else -20)
 
     @Synchronized
     fun get(key: String): File? {

@@ -39,9 +39,17 @@ class AppPreferencesRepository @Inject constructor(
         val DRIVE_CONNECTED = booleanPreferencesKey("drive_connected")
         val DRIVE_AUTO_OFFLOAD = booleanPreferencesKey("drive_auto_offload_wifi_only")
         val LAST_DRIVE_SYNC_MS = longPreferencesKey("last_drive_sync_ms")
+        val TTS_NORMAL_RATE_PERCENT = intPreferencesKey("tts_normal_rate_percent")
     }
 
+    @Volatile
+    var latestTtsNormalRatePercent: Int = AppPreferences.DEFAULT_TTS_NORMAL_RATE_PERCENT
+        private set
+
     val preferences: Flow<AppPreferences> = context.prefsDataStore.data.map { prefs ->
+        val ttsRate = (prefs[Keys.TTS_NORMAL_RATE_PERCENT] ?: AppPreferences.DEFAULT_TTS_NORMAL_RATE_PERCENT)
+            .coerceIn(-40, 10)
+        latestTtsNormalRatePercent = ttsRate
         AppPreferences(
             language = AppLanguage.fromTag(prefs[Keys.LANGUAGE]),
             themeMode = prefs[Keys.THEME_MODE]
@@ -59,11 +67,14 @@ class AppPreferencesRepository @Inject constructor(
             learnerHskLevel = prefs[Keys.LEARNER_HSK_LEVEL] ?: 0,
             driveConnected = prefs[Keys.DRIVE_CONNECTED] ?: false,
             driveAutoOffloadWifiOnly = prefs[Keys.DRIVE_AUTO_OFFLOAD] ?: false,
-            lastDriveSyncEpochMs = prefs[Keys.LAST_DRIVE_SYNC_MS] ?: 0L
+            lastDriveSyncEpochMs = prefs[Keys.LAST_DRIVE_SYNC_MS] ?: 0L,
+            ttsNormalRatePercent = ttsRate
         )
     }
 
     suspend fun save(appPreferences: AppPreferences) {
+        val clampedRate = appPreferences.ttsNormalRatePercent.coerceIn(-40, 10)
+        latestTtsNormalRatePercent = clampedRate
         context.prefsDataStore.edit { prefs ->
             prefs[Keys.LANGUAGE] = appPreferences.language.tag
             prefs[Keys.THEME_MODE] = appPreferences.themeMode.name
@@ -76,6 +87,7 @@ class AppPreferencesRepository @Inject constructor(
             prefs[Keys.DRIVE_CONNECTED] = appPreferences.driveConnected
             prefs[Keys.DRIVE_AUTO_OFFLOAD] = appPreferences.driveAutoOffloadWifiOnly
             prefs[Keys.LAST_DRIVE_SYNC_MS] = appPreferences.lastDriveSyncEpochMs
+            prefs[Keys.TTS_NORMAL_RATE_PERCENT] = clampedRate
         }
     }
 
@@ -88,6 +100,14 @@ class AppPreferencesRepository @Inject constructor(
     suspend fun setThemeMode(themeMode: ThemeMode) {
         context.prefsDataStore.edit { prefs ->
             prefs[Keys.THEME_MODE] = themeMode.name
+        }
+    }
+
+    suspend fun setTtsNormalRatePercent(ratePercent: Int) {
+        val clamped = ratePercent.coerceIn(-40, 10)
+        latestTtsNormalRatePercent = clamped
+        context.prefsDataStore.edit { prefs ->
+            prefs[Keys.TTS_NORMAL_RATE_PERCENT] = clamped
         }
     }
 

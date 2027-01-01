@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CHAO Mandarin</string>
+    <string name="app_name">Talkie</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -16,7 +16,7 @@
     <string name="home_api_banner_ready_title">Ready to Speak</string>
     <string name="home_api_banner_ready_body">Your encrypted API keys are configured on this device.</string>
     <string name="home_open_settings">Open Settings</string>
-    <string name="home_demo_section_title">CHAO Interactive Preview</string>
+    <string name="home_demo_section_title">Talkie Live Pronunciation Preview</string>
     <string name="home_demo_section_hint">Toggle Pinyin / Translation or tap any underlined word to preview the dark dictionary popover.</string>
     <string name="home_demo_translation">Is his father Chinese?</string>
     <string name="home_demo_score_label">Tone &amp; Pronunciation Score</string>
@@ -43,7 +43,7 @@
     <string name="practice_card_1_title">Phase 1 · Audio &amp; Tone Engine</string>
     <string name="practice_card_1_desc">Galaxy S23 VOICE_RECOGNITION recorder, Azure Speech S0/F0 assessment, Kotlin pYIN F0 pitch chart, and HSK 1 guided fill-in.</string>
     <string name="practice_card_2_title">Phase 2 · Free Role Play</string>
-    <string name="practice_card_2_desc">Customize Topics, checklist, slow turtle playback (0.7×), 3-lane low-latency Gemini Free (gemini-3.5-flash-lite) chat, correction cards, and 💡 tips.</string>
+    <string name="practice_card_2_desc">Customize Topics, checklist, slow turtle playback (0.6×), 3-lane low-latency Gemini Free (gemini-3.5-flash-lite) chat, correction cards, and 💡 tips.</string>
     <string name="practice_card_3_title">Phase 3 · Dictionary &amp; HSK 1</string>
     <string name="practice_card_3_desc">Local Simplified CC-CEDICT popover, cached AI Analysis, and 12 structured HSK 1 units.</string>
 
@@ -64,9 +64,14 @@
     <string name="settings_language_tr">Türkçe</string>
     <string name="settings_language_en">English</string>
     <string name="settings_theme_label">Theme</string>
-    <string name="settings_theme_light">CHAO Light</string>
+    <string name="settings_theme_light">Talkie Light</string>
     <string name="settings_theme_dark">AMOLED Dark</string>
     <string name="settings_theme_system">System</string>
+    <string name="settings_tts_speed_label">TTS Speaking Speed (Normal)</string>
+    <string name="settings_tts_speed_slow">0.75× Slow</string>
+    <string name="settings_tts_speed_relaxed">0.85× Relaxed</string>
+    <string name="settings_tts_speed_smooth">0.92× Smooth</string>
+    <string name="settings_tts_speed_native">1.0× Native</string>
     <string name="settings_show_pinyin_default">Show Pinyin by default</string>
     <string name="settings_show_translation_default">Show translation by default</string>
 
@@ -126,7 +131,7 @@
     <string name="action_next">Next</string>
     <string name="action_prev">Back</string>
     <string name="action_model">Model</string>
-    <string name="action_slow">0.7×</string>
+    <string name="action_slow">0.6×</string>
     <string name="action_you">You</string>
     <string name="action_done">Done</string>
     <string name="action_retry">Retry</string>

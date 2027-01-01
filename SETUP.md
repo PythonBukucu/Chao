@@ -1,4 +1,4 @@
-# CHAO Mandarin — Kurulum Rehberi (Seçenek B: \$0 Maliyet)
+# Talkie — Kurulum Rehberi (Seçenek B: \$0 Maliyet)
 
 Bu uygulama yalnızca kişisel kullanımın (Samsung Galaxy S23, Android 16 / One UI 8.5, Basitleştirilmiş Çince `简体`) için hazırlanmıştır. **Seçenek B** ile kart/abonelik olmadan yalnızca iki temel API anahtarı ve isteğe bağlı Google Drive yedekleme ile çalışır:
 
@@ -17,7 +17,7 @@ Bu uygulama yalnızca kişisel kullanımın (Samsung Galaxy S23, Android 16 / On
 3. **Region:** Türkiye'den en düşük gecikme sırası (öğrenci aboneliğinin izinli 5 bölgesi içinde en üsttekini seç):
    `swedencentral` > `westeurope` > `germanywestcentral` > `italynorth` > `francecentral`
 4. **Pricing tier:**
-   - **Standard S0 (Önerilen):** \$100/yıl öğrenci kredisinden düşer (LLM artık Gemini Free olduğu için kredi yalnızca sese gider); HD sesler ve yüksek hız limiti açık.
+   - **Standard S0 (Önerilen):** \$100/yıl öğrenci kredisinden düşer (LLM artık Gemini Free olduğu için kredi yalnızca sese gider); yüksek hız limiti açık.
    - **Free F0:** Her ay yenilenen 5 saat STT/Telaffuz + 500.000 karakter Neural TTS (\$0 kredi).
 5. Kaynak oluştuktan sonra sol menüden **Keys and Endpoint** → **KEY 1** ve **Location/Region** değerini kopyala.
 6. Uygulamada **Ayarlar → 1. Azure AI Speech** altına yapıştır → **Bağlantıyı Test Et** → **Değişiklikleri Kaydet**.
@@ -40,12 +40,12 @@ Bu uygulama yalnızca kişisel kullanımın (Samsung Galaxy S23, Android 16 / On
 Uygulama yalnızca kendi oluşturduğu `ChaoMandarin_Backup/` klasörüne erişir (`drive.file` kapsamı — Drive'ındaki diğer dosyaları **göremez**).
 
 ### Adım 3.1: Google Cloud Projesi ve Drive API
-1. [Google Cloud Console](https://console.cloud.google.com) → yeni proje oluştur (ör. `chao-mandarin-backup`).
+1. [Google Cloud Console](https://console.cloud.google.com) → yeni proje oluştur (ör. `talkie-mandarin-backup`).
 2. **APIs & Services → Library** → **Google Drive API** arat → **Enable**.
 
 ### Adım 3.2: OAuth Consent Screen (Test Kullanıcısı)
 1. **APIs & Services → OAuth consent screen** → **External** seç → **Create**.
-2. App name (`CHAO Mandarin`), User support email ve Developer contact email olarak kendi Gmail adresini yaz → kaydet.
+2. App name (`Talkie`), User support email ve Developer contact email olarak kendi Gmail adresini yaz → kaydet.
 3. **Audience / Test users** → **Add users** → **kendi Gmail adresini** ekle (bu sayede Play Store doğrulaması gerekmez).
 
 ### Adım 3.3: Debug/Release Keystore SHA-1 Parmak İzini Al

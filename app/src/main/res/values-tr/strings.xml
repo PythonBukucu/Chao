@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CHAO Mandarin</string>
+    <string name="app_name">Talkie</string>
 
     <!-- Navigation -->
     <string name="nav_home">Ana Sayfa</string>
@@ -16,7 +16,7 @@
     <string name="home_api_banner_ready_title">Konuşmaya Hazır</string>
     <string name="home_api_banner_ready_body">Şifreli API anahtarların bu cihazda güvenle kaydedildi.</string>
     <string name="home_open_settings">Ayarları Aç</string>
-    <string name="home_demo_section_title">CHAO Canlı Arayüz Önizleme</string>
+    <string name="home_demo_section_title">Talkie Canlı Telaffuz Önizleme</string>
     <string name="home_demo_section_hint">Pinyin / Çeviri butonlarını dene veya altı noktalı herhangi bir kelimeye dokunarak koyu sözlük penceresini aç.</string>
     <string name="home_demo_translation">Onun babası Çinli mi?</string>
     <string name="home_demo_score_label">Ton ve Telaffuz Puanı</string>
@@ -43,7 +43,7 @@
     <string name="practice_card_1_title">Faz 1 · Ses &amp; Ton Motoru</string>
     <string name="practice_card_1_desc">Galaxy S23 VOICE_RECOGNITION kayıt, Azure Speech S0/F0 değerlendirme, Kotlin pYIN F0 grafiği ve HSK 1 boşluk doldurma.</string>
     <string name="practice_card_2_title">Faz 2 · Serbest Rol Yapma</string>
-    <string name="practice_card_2_desc">Özel Senaryolar, görev listesi, yavaş kaplumbağa ses (0.7×), 3 hatlı düşük gecikmeli Gemini Free (gemini-3.5-flash-lite) sohbeti, düzeltme kartları ve 💡 ipuçları.</string>
+    <string name="practice_card_2_desc">Özel Senaryolar, görev listesi, yavaş kaplumbağa ses (0.6×), 3 hatlı düşük gecikmeli Gemini Free (gemini-3.5-flash-lite) sohbeti, düzeltme kartları ve 💡 ipuçları.</string>
     <string name="practice_card_3_title">Faz 3 · Sözlük &amp; HSK 1 Müfredatı</string>
     <string name="practice_card_3_desc">Yerel Basitleştirilmiş CC-CEDICT penceresi, önbellekli AI Analiz ve 12 kademeli HSK 1 ünitesi.</string>
 
@@ -64,9 +64,14 @@
     <string name="settings_language_tr">Türkçe</string>
     <string name="settings_language_en">English</string>
     <string name="settings_theme_label">Tema</string>
-    <string name="settings_theme_light">CHAO Açık</string>
+    <string name="settings_theme_light">Talkie Açık</string>
     <string name="settings_theme_dark">AMOLED Koyu</string>
     <string name="settings_theme_system">Sistem</string>
+    <string name="settings_tts_speed_label">TTS Konuşma Hızı (Normal)</string>
+    <string name="settings_tts_speed_slow">0.75× Yavaş</string>
+    <string name="settings_tts_speed_relaxed">0.85× Rahat</string>
+    <string name="settings_tts_speed_smooth">0.92× Akıcı</string>
+    <string name="settings_tts_speed_native">1.0× Yerli</string>
     <string name="settings_show_pinyin_default">Pinyin varsayılan olarak açık olsun</string>
     <string name="settings_show_translation_default">Çeviri varsayılan olarak açık olsun</string>
 
@@ -126,7 +131,7 @@
     <string name="action_next">İleri</string>
     <string name="action_prev">Geri</string>
     <string name="action_model">Model</string>
-    <string name="action_slow">0.7×</string>
+    <string name="action_slow">0.6×</string>
     <string name="action_you">Sen</string>
     <string name="action_done">Tamam</string>
     <string name="action_retry">Tekrar</string>

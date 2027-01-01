@@ -214,6 +214,30 @@ fun SettingsScreen(
                     )
                 }
 
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.settings_tts_speed_label),
+                    style = MaterialTheme.typography.labelLarge
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    val speedOptions = listOf(
+                        -30 to R.string.settings_tts_speed_slow,
+                        -20 to R.string.settings_tts_speed_relaxed,
+                        -10 to R.string.settings_tts_speed_smooth,
+                        0 to R.string.settings_tts_speed_native
+                    )
+                    speedOptions.forEach { (rate, labelRes) ->
+                        ChaoChoiceChip(
+                            selected = state.preferences.ttsNormalRatePercent == rate,
+                            label = stringResource(labelRes),
+                            onClick = { viewModel.setTtsNormalRatePercent(rate) }
+                        )
+                    }
+                }
+
                 ToggleRow(
                     label = stringResource(R.string.settings_show_pinyin_default),
                     checked = state.preferences.showPinyinDefault,

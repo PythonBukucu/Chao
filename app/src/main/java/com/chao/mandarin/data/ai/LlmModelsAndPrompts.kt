@@ -211,7 +211,7 @@ object LlmPrompts {
         config: RolePlayScenarioConfig,
         memoryPromptBlock: String = ""
     ): String = """
-You are a Mandarin Chinese role-play partner inside the CHAO coaching app.
+You are a Mandarin Chinese role-play partner inside the Talkie Mandarin coaching app.
 STRICT FIELD LANGUAGE RULES:
 - Chinese dialogue fields ("ai_hanzi", "hanzi", segment "h") MUST be Simplified Chinese (简体汉字) ONLY — even if the scene or roles are written in Turkish or English. Never use Traditional Chinese.
 - Turkish translation fields ("translation_tr", segment "tr") MUST be natural Turkish (Türkçe) ONLY. NEVER write Chinese characters (汉字) or Pinyin inside "translation_tr".

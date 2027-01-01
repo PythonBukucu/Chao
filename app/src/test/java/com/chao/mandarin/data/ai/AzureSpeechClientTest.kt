@@ -146,20 +146,16 @@ class AzureSpeechClientTest {
     }
 
     @Test
-    fun buildTtsSsml_usesDragonHdWithoutProsodyForS0NormalSpeed() {
+    fun buildTtsSsml_usesStandardNeuralWithLearnerPacedDefaultRate() {
         val (voice, ssml) = AzureSpeechClient.buildTtsSsml(
             text = "你好",
             gender = VoiceGender.FEMALE,
             slow = false,
             tier = AzureSpeechTier.STANDARD_S0
         )
-        assertEquals("zh-CN-Xiaoxiao:DragonHDFlashLatestNeural", voice)
-        assertFalse(ssml.contains("<prosody"))
-        assertTrue(ssml.contains("你好"))
-    }
+        assertEquals("zh-CN-XiaoxiaoNeural", voice)
+        assertTrue(ssml.contains("<prosody rate=\"-20%\">你好</prosody>"))
 
-    @Test
-    fun buildTtsSsml_usesStandardNeuralWithProsodyWhenSlowOrF0() {
         val (slowVoice, slowSsml) = AzureSpeechClient.buildTtsSsml(
             text = "你好",
             gender = VoiceGender.MALE,
@@ -167,16 +163,56 @@ class AzureSpeechClientTest {
             tier = AzureSpeechTier.STANDARD_S0
         )
         assertEquals("zh-CN-YunxiNeural", slowVoice)
-        assertTrue(slowSsml.contains("<prosody rate=\"-30%\">你好</prosody>"))
+        assertTrue(slowSsml.contains("<prosody rate=\"-42%\">你好</prosody>"))
+    }
 
-        val (f0Voice, f0Ssml) = AzureSpeechClient.buildTtsSsml(
+    @Test
+    fun buildTtsSsml_respectsCustomNormalRateAndCacheKeyDiffersByRate() {
+        val (nativeVoice, nativeSsml) = AzureSpeechClient.buildTtsSsml(
             text = "你好",
             gender = VoiceGender.FEMALE,
             slow = false,
-            tier = AzureSpeechTier.FREE_F0
+            normalRatePercent = 0
         )
-        assertEquals("zh-CN-XiaoxiaoNeural", f0Voice)
-        assertFalse(f0Ssml.contains("<prosody"))
+        assertEquals("zh-CN-XiaoxiaoNeural", nativeVoice)
+        assertFalse(nativeSsml.contains("<prosody"))
+
+        val (_, nativeSlowSsml) = AzureSpeechClient.buildTtsSsml(
+            text = "你好",
+            gender = VoiceGender.FEMALE,
+            slow = true,
+            normalRatePercent = 0
+        )
+        assertTrue(nativeSlowSsml.contains("<prosody rate=\"-30%\">你好</prosody>"))
+
+        val (_, extraSlowNormal) = AzureSpeechClient.buildTtsSsml(
+            text = "你好",
+            gender = VoiceGender.MALE,
+            slow = false,
+            normalRatePercent = -30
+        )
+        assertTrue(extraSlowNormal.contains("<prosody rate=\"-30%\">你好</prosody>"))
+
+        val (_, extraSlowTurtle) = AzureSpeechClient.buildTtsSsml(
+            text = "你好",
+            gender = VoiceGender.MALE,
+            slow = true,
+            normalRatePercent = -30
+        )
+        assertTrue(extraSlowTurtle.contains("<prosody rate=\"-50%\">你好</prosody>"))
+
+        val tempDir = Files.createTempDirectory("chao_tts_key").toFile()
+        try {
+            val cache = TtsAudioCache(tempDir)
+            val keyNeg20 = cache.cacheKey("你好", "zh-CN-XiaoxiaoNeural", -20)
+            val keyNeg42 = cache.cacheKey("你好", "zh-CN-XiaoxiaoNeural", -42)
+            val key0 = cache.cacheKey("你好", "zh-CN-XiaoxiaoNeural", 0)
+            assertTrue(keyNeg20 != keyNeg42)
+            assertTrue(keyNeg20 != key0)
+            assertTrue(keyNeg42 != key0)
+        } finally {
+            tempDir.deleteRecursively()
+        }
     }
 
     @Test

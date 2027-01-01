@@ -111,6 +111,14 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setTtsNormalRatePercent(ratePercent: Int) {
+        val clamped = ratePercent.coerceIn(-40, 10)
+        _uiState.update { it.copy(preferences = it.preferences.copy(ttsNormalRatePercent = clamped)) }
+        viewModelScope.launch {
+            preferencesRepository.setTtsNormalRatePercent(clamped)
+        }
+    }
+
     fun setShowPinyinDefault(enabled: Boolean) {
         _uiState.update { it.copy(preferences = it.preferences.copy(showPinyinDefault = enabled)) }
     }

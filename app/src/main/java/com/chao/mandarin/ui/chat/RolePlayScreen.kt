@@ -790,7 +790,7 @@ private fun AiRolePlayBubble(
                             .clickable(onClick = onPlayNormal)
                     )
                     Text(
-                        text = "🐢 0.7×",
+                        text = "🐢 0.6×",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
