@@ -97,16 +97,19 @@ import com.chao.mandarin.domain.model.ReplySuggestion
 import com.chao.mandarin.ui.components.PronunciationDetailSheet
 import com.chao.mandarin.ui.components.RolePlayCorrectionBubble
 import com.chao.mandarin.ui.components.RubyChineseText
+import com.chao.mandarin.ui.components.TalkieAvatarBadge
+import com.chao.mandarin.ui.components.TalkiePose
 import com.chao.mandarin.ui.components.VoiceActivityStatusBanner
 import com.chao.mandarin.ui.components.WordAnalysisSheet
 import com.chao.mandarin.ui.components.WordPreviewPopover
-import com.chao.mandarin.ui.theme.AmoledBackground
 import com.chao.mandarin.ui.theme.AmoledSurfaceElevated
 import com.chao.mandarin.ui.theme.ChaoAiBubble
 import com.chao.mandarin.ui.theme.ChaoAmber
 import com.chao.mandarin.ui.theme.ChaoBlue
 import com.chao.mandarin.ui.theme.ChaoGreen
 import com.chao.mandarin.ui.theme.ChaoRed
+import com.chao.mandarin.ui.theme.TalkieTerracotta
+import com.chao.mandarin.ui.theme.isTalkieDarkTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,7 +124,7 @@ fun RolePlayScreen(
     val context = LocalContext.current
     val listState = rememberLazyListState()
 
-    val isDarkAmoled = MaterialTheme.colorScheme.background == AmoledBackground
+    val isDarkAmoled = isTalkieDarkTheme()
     val aiBubbleColor = if (isDarkAmoled) AmoledSurfaceElevated else ChaoAiBubble
 
     val chineseMicPermLauncher = rememberLauncherForActivityResult(
@@ -161,11 +164,21 @@ fun RolePlayScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = stringResource(R.string.rp_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            TalkieAvatarBadge(
+                                size = 26.dp,
+                                pose = TalkiePose.AVATAR,
+                                accentColor = TalkieTerracotta
+                            )
+                            Text(
+                                text = stringResource(R.string.rp_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                         Text(
                             text = "${state.config.scene} · ${state.config.userRole} ↔ ${state.config.aiRole}",
                             style = MaterialTheme.typography.labelSmall,
@@ -434,25 +447,34 @@ fun RolePlayScreen(
 
                 if (state.isAiTyping) {
                     item(key = "ai_typing") {
-                        Surface(
-                            shape = RoundedCornerShape(18.dp),
-                            color = aiBubbleColor
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                            TalkieAvatarBadge(
+                                size = 32.dp,
+                                pose = TalkiePose.AVATAR
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = aiBubbleColor
                             ) {
-                                CircularProgressIndicator(
-                                    color = ChaoBlue,
-                                    strokeWidth = 2.dp,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.rp_ai_thinking),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                                ) {
+                                    CircularProgressIndicator(
+                                        color = ChaoBlue,
+                                        strokeWidth = 2.dp,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.rp_ai_thinking),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
@@ -744,17 +766,29 @@ private fun AiRolePlayBubble(
     onThumbDown: () -> Unit,
     onRegenerate: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Surface(
-            shape = RoundedCornerShape(
-                topStart = 4.dp,
-                topEnd = 18.dp,
-                bottomEnd = 18.dp,
-                bottomStart = 18.dp
-            ),
-            color = bubbleColor,
-            modifier = Modifier.fillMaxWidth(0.9f)
+    Row(
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        TalkieAvatarBadge(
+            size = 34.dp,
+            pose = TalkiePose.AVATAR
+        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f)
         ) {
+            Surface(
+                shape = RoundedCornerShape(
+                    topStart = 4.dp,
+                    topEnd = 18.dp,
+                    bottomEnd = 18.dp,
+                    bottomStart = 18.dp
+                ),
+                color = bubbleColor,
+                modifier = Modifier.fillMaxWidth(0.96f)
+            ) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -847,6 +881,7 @@ private fun AiRolePlayBubble(
                     )
                 }
             }
+        }
         }
     }
 }
@@ -1039,6 +1074,13 @@ private fun RolePlayBottomBar(
                         .scale(innerRingScale)
                         .clip(CircleShape)
                         .background(ringColor.copy(alpha = 0.28f))
+                )
+            } else if (!isProcessing) {
+                Box(
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(CircleShape)
+                        .background(ChaoBlue.copy(alpha = 0.15f))
                 )
             }
             Box(

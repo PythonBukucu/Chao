@@ -1,11 +1,14 @@
 package com.chao.mandarin.ui.home
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.RecordVoiceOver
@@ -45,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -59,12 +62,25 @@ import com.chao.mandarin.domain.model.ChineseSegment
 import com.chao.mandarin.domain.model.ScoreStatus
 import com.chao.mandarin.ui.components.PronunciationScoreBadge
 import com.chao.mandarin.ui.components.RubyChineseText
+import com.chao.mandarin.ui.components.TalkieMascotImage
+import com.chao.mandarin.ui.components.TalkiePose
 import com.chao.mandarin.ui.components.WordAnalysisSheet
 import com.chao.mandarin.ui.components.WordPreviewPopover
+import com.chao.mandarin.ui.theme.ChaoAmber
 import com.chao.mandarin.ui.theme.ChaoBlue
-import com.chao.mandarin.ui.theme.ChaoGreen
 import com.chao.mandarin.ui.theme.ChaoScoredBubble
+import com.chao.mandarin.ui.theme.ChaoScoredBubbleDark
+import com.chao.mandarin.ui.theme.TalkieHeroGradEndDark
+import com.chao.mandarin.ui.theme.TalkieHeroGradEndLight
+import com.chao.mandarin.ui.theme.TalkieHeroGradStartDark
+import com.chao.mandarin.ui.theme.TalkieHeroGradStartLight
+import com.chao.mandarin.ui.theme.TalkieJade
+import com.chao.mandarin.ui.theme.TalkieTeal
+import com.chao.mandarin.ui.theme.TalkieTerracotta
+import com.chao.mandarin.ui.theme.TalkieTerracottaDark
+import com.chao.mandarin.ui.theme.isTalkieDarkTheme
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     onOpenSettings: () -> Unit,
@@ -78,6 +94,7 @@ fun HomeScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val isDark = isTalkieDarkTheme()
 
     LaunchedEffect(state.messageRes, state.messageText) {
         val msg = state.messageRes?.let { context.getString(it) } ?: state.messageText
@@ -87,7 +104,7 @@ fun HomeScreen(
         }
     }
 
-    // Interactive demo replicating CHAO screenshot #1: 他爸爸是中国人吗？ (Score 60)
+    // Interactive demo replicating Talkie live pronunciation scoring: 他爸爸是中国人吗？ (Score 60)
     val demoSegments = remember { buildScreenshotDemoSegments() }
     var showPinyin by remember(state.showPinyinDefault) { mutableStateOf(state.showPinyinDefault) }
     var showTranslation by remember(state.showTranslationDefault) { mutableStateOf(state.showTranslationDefault) }
@@ -101,90 +118,247 @@ fun HomeScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = stringResource(R.string.home_greeting),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = stringResource(R.string.home_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        // API Setup Banner
+        // Concept 3 Talkie Fox Hero Companion Card
         item {
             val isReady = state.isMinimumReady
+            val heroBrush = Brush.linearGradient(
+                colors = if (isDark) {
+                    listOf(TalkieHeroGradStartDark, TalkieHeroGradEndDark)
+                } else {
+                    listOf(TalkieHeroGradStartLight, TalkieHeroGradEndLight)
+                }
+            )
             Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isReady) {
-                        ChaoGreen.copy(alpha = 0.12f)
-                    } else {
-                        ChaoBlue.copy(alpha = 0.11f)
-                    }
-                )
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = BorderStroke(1.dp, TalkieTerracotta.copy(alpha = if (isDark) 0.30f else 0.22f)),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .background(heroBrush)
+                        .padding(18.dp)
                 ) {
-                    Icon(
-                        imageVector = if (isReady) Icons.Rounded.CheckCircle else Icons.Rounded.Key,
-                        contentDescription = null,
-                        tint = if (isReady) ChaoGreen else ChaoBlue,
-                        modifier = Modifier.size(28.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(
-                                if (isReady) R.string.home_api_banner_ready_title
-                                else R.string.home_api_banner_missing_title
-                            ),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = stringResource(
-                                if (isReady) R.string.home_api_banner_ready_body
-                                else R.string.home_api_banner_missing_body
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Button(
-                            onClick = onOpenSettings,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isReady) ChaoGreen else ChaoBlue
-                            ),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // Top pill badges
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(text = stringResource(R.string.home_open_settings))
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = TalkieTerracotta
+                            ) {
+                                Text(
+                                    text = "Talkie · HSK 0 → 1",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = TalkieJade.copy(alpha = if (isDark) 0.22f else 0.16f)
+                            ) {
+                                Text(
+                                    text = "你好! Nǐ hǎo!",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TalkieJade,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.weight(1f))
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = (if (isReady) TalkieJade else ChaoAmber).copy(alpha = 0.18f),
+                                modifier = Modifier.clickable(onClick = onOpenSettings)
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        if (isReady) R.string.home_status_ready_pill
+                                        else R.string.home_status_setup_pill
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isReady) TalkieJade else ChaoAmber,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+
+                        // Greeting + speech bubble + hero fox
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.home_talkie_welcome_title),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(
+                                        topStart = 4.dp,
+                                        topEnd = 16.dp,
+                                        bottomEnd = 16.dp,
+                                        bottomStart = 16.dp
+                                    ),
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.78f else 0.92f)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.home_talkie_welcome_speech),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            TalkieMascotImage(
+                                pose = TalkiePose.HERO,
+                                modifier = Modifier.size(116.dp)
+                            )
+                        }
+
+                        // Quick CTA row
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = onOpenRolePlay,
+                                colors = ButtonDefaults.buttonColors(containerColor = TalkieTerracotta),
+                                shape = RoundedCornerShape(14.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.RecordVoiceOver,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.home_hero_cta_roleplay),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = TalkieJade.copy(alpha = 0.16f),
+                                border = BorderStroke(1.dp, TalkieJade.copy(alpha = 0.35f)),
+                                modifier = Modifier.clickable(onClick = onOpenToneCamp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.GraphicEq,
+                                        contentDescription = null,
+                                        tint = TalkieJade,
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = stringResource(R.string.home_hero_cta_tones),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = TalkieJade,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
         }
 
-        // CHAO Interactive Preview Card
+        // Show API Setup callout card only when keys are missing
+        if (!state.isMinimumReady) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = ChaoAmber.copy(alpha = 0.12f)
+                    ),
+                    border = BorderStroke(1.dp, ChaoAmber.copy(alpha = 0.30f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Key,
+                            contentDescription = null,
+                            tint = ChaoAmber,
+                            modifier = Modifier.size(28.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.home_api_banner_missing_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(R.string.home_api_banner_missing_body),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Button(
+                                onClick = onOpenSettings,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = TalkieTerracotta
+                                ),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                            ) {
+                                Text(text = stringResource(R.string.home_open_settings))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Talkie Concept 3 Interactive Live Pronunciation Preview Card
         item {
             Card(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = TalkieJade.copy(alpha = 0.14f)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.home_live_preview_badge),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TalkieJade,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(R.string.home_demo_section_title),
                         style = MaterialTheme.typography.titleMedium,
@@ -237,9 +411,7 @@ fun HomeScreen(
                         Surface(
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer.takeIf {
-                                MaterialTheme.colorScheme.background == Color(0xFF000000)
-                            } ?: ChaoScoredBubble
+                            color = if (isDark) ChaoScoredBubbleDark else ChaoScoredBubble
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 RubyChineseText(
@@ -296,6 +468,7 @@ fun HomeScreen(
             Text(
                 text = stringResource(R.string.home_roadmap_title),
                 style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(top = 4.dp)
             )
@@ -303,6 +476,7 @@ fun HomeScreen(
         item {
             ModulePreviewCard(
                 icon = Icons.Rounded.GraphicEq,
+                accentColor = TalkieJade,
                 badge = stringResource(R.string.phase_badge_1),
                 title = stringResource(R.string.home_module_tone_camp_title),
                 description = stringResource(R.string.home_module_tone_camp_desc),
@@ -313,6 +487,7 @@ fun HomeScreen(
         item {
             ModulePreviewCard(
                 icon = Icons.Rounded.School,
+                accentColor = TalkieTerracotta,
                 badge = stringResource(R.string.phase_badge_1),
                 title = stringResource(R.string.home_module_guided_title),
                 description = stringResource(R.string.home_module_guided_desc),
@@ -323,6 +498,7 @@ fun HomeScreen(
         item {
             ModulePreviewCard(
                 icon = Icons.Rounded.RecordVoiceOver,
+                accentColor = TalkieTerracottaDark,
                 badge = stringResource(R.string.phase_badge_2),
                 title = stringResource(R.string.home_module_roleplay_title),
                 description = stringResource(R.string.home_module_roleplay_desc),
@@ -333,6 +509,7 @@ fun HomeScreen(
         item {
             ModulePreviewCard(
                 icon = Icons.AutoMirrored.Rounded.MenuBook,
+                accentColor = TalkieTeal,
                 badge = stringResource(R.string.phase_badge_3),
                 title = stringResource(R.string.home_module_dict_title),
                 description = stringResource(R.string.home_module_dict_desc),
@@ -370,6 +547,7 @@ fun HomeScreen(
 @Composable
 private fun ModulePreviewCard(
     icon: ImageVector,
+    accentColor: Color,
     badge: String,
     title: String,
     description: String,
@@ -377,8 +555,9 @@ private fun ModulePreviewCard(
     onClick: (() -> Unit)? = null
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
     ) {
         Row(
@@ -390,13 +569,13 @@ private fun ModulePreviewCard(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(44.dp)
-                    .background(ChaoBlue.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                    .size(46.dp)
+                    .background(accentColor.copy(alpha = 0.13f), RoundedCornerShape(14.dp))
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = ChaoBlue
+                    tint = accentColor
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -409,13 +588,13 @@ private fun ModulePreviewCard(
                         modifier = Modifier.weight(1f)
                     )
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = ChaoBlue.copy(alpha = 0.1f)
+                        shape = RoundedCornerShape(50),
+                        color = accentColor.copy(alpha = 0.12f)
                     ) {
                         Text(
                             text = badge,
                             style = MaterialTheme.typography.labelSmall,
-                            color = ChaoBlue,
+                            color = accentColor,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                         )
@@ -432,7 +611,7 @@ private fun ModulePreviewCard(
                     Text(
                         text = actionLabel,
                         style = MaterialTheme.typography.labelLarge,
-                        color = ChaoBlue,
+                        color = accentColor,
                         fontWeight = FontWeight.SemiBold
                     )
                 }

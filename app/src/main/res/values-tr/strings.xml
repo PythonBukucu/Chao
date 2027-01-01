@@ -64,8 +64,8 @@
     <string name="settings_language_tr">Türkçe</string>
     <string name="settings_language_en">English</string>
     <string name="settings_theme_label">Tema</string>
-    <string name="settings_theme_light">Talkie Açık</string>
-    <string name="settings_theme_dark">AMOLED Koyu</string>
+    <string name="settings_theme_light">Talkie Sıcak Açık</string>
+    <string name="settings_theme_dark">Talkie Gece (Deep Slate)</string>
     <string name="settings_theme_system">Sistem</string>
     <string name="settings_tts_speed_label">TTS Konuşma Hızı (Normal)</string>
     <string name="settings_tts_speed_slow">0.75× Yavaş</string>
@@ -146,8 +146,8 @@
     <string name="detail_expected_tone">Beklenen ton: %1$s</string>
     <string name="detail_heard_tone">Duyulan ton: %1$s</string>
     <string name="detail_tone_unclear">Belirsiz</string>
-    <string name="detail_accuracy_short">Doğruluk %1$d</string>
-    <string name="detail_tone_short">Ton %1$d</string>
+    <string name="detail_accuracy_short">Telaffuz (Azure) %1$d</string>
+    <string name="detail_tone_short">Ton (F0) %1$d</string>
     <string name="detail_no_f0_hint">Bu hecede yeterli sesli perde algılanamadı. Mikrofona biraz daha yakın ve net konuş.</string>
     <string name="sandhi_33">Ton Sandhi (3+3 → 2+3): İlk 3. ton konuşmada doğal olarak 2. ton gibi yükselir.</string>
     <string name="sandhi_bu">Ton Sandhi (不 → bú): 4. ton önünde 不 2. tona yükselir.</string>
@@ -216,7 +216,7 @@
     <string name="rp_suggestion_target">Hedef Seç</string>
     <string name="rp_suggestion_send">Gönder</string>
     <string name="rp_locked_target_label">Pratik hedefi (ton puanı için mikrofona bas)</string>
-    <string name="rp_ai_thinking">Düşünüyor…</string>
+    <string name="rp_ai_thinking">Talkie düşünüyor…</string>
     <string name="rp_regenerate">Yanıtı yenile</string>
     <string name="rp_stt_empty">Net konuşma algılanamadı. Mikrofona biraz daha yakın konuş.</string>
     <string name="rp_needs_llm_key">Canlı sohbet için Ayarlar\'dan Gemini Free (gemini-3.5-flash-lite) anahtarını ekle.</string>
@@ -296,4 +296,19 @@
     <string name="backup_export_json">JSON Dışa Aktar</string>
     <string name="backup_import_json">JSON İçe Aktar</string>
     <string name="backup_clear_cache">TTS &amp; Geçici Ses Önbelleğini Temizle</string>
+
+    <!-- Talkie Mascot & Concept 3 Companion Copy -->
+    <string name="home_talkie_welcome_title">Merhaba! Ben Talkie</string>
+    <string name="home_talkie_welcome_speech">Kulaklığım ve mikrofonum hazır! Bugün 4 tonu ve günlük Çinceyi birlikte konuşturalım.</string>
+    <string name="home_hero_cta_roleplay">Sahneye Çık</string>
+    <string name="home_hero_cta_tones">4 Ton Kampı</string>
+    <string name="home_status_ready_pill">AI &amp; Ses Hazır ✓</string>
+    <string name="home_status_setup_pill">API Kurulumu</string>
+    <string name="home_live_preview_badge">Canlı Önizleme</string>
+    <string name="customize_talkie_prompt">Hangi sahnede Çince pratik yapalım? Hazır bir konu seç veya kendi sahneni kur!</string>
+    <string name="talkie_cheer_badge">好棒! Hǎo bàng! · Harika İş!</string>
+    <string name="review_empty_deck_title">Kart Desten Seni Bekliyor</string>
+    <string name="review_caught_up_title">Bugünlük Hepsi Tamam!</string>
+    <string name="review_no_mistakes_title">Tertemiz Ton Defteri!</string>
+    <string name="review_no_sessions_title">İlk Sahneni Başlat</string>
 </resources>

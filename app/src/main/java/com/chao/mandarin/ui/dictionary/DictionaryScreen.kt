@@ -193,11 +193,11 @@ fun DictionaryScreen(
             ) {
                 if (state.results.isEmpty() && !state.isLoadingDict) {
                     item {
-                        Text(
-                            text = stringResource(R.string.dict_no_results),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 24.dp)
+                        com.chao.mandarin.ui.components.TalkieEmptyStateCard(
+                            pose = com.chao.mandarin.ui.components.TalkiePose.AVATAR,
+                            title = stringResource(R.string.dict_title),
+                            body = stringResource(R.string.dict_no_results),
+                            modifier = Modifier.padding(vertical = 12.dp)
                         )
                     }
                 }

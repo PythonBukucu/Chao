@@ -101,6 +101,11 @@ fun VoiceActivityStatusBanner(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
+                TalkieMascotImage(
+                    pose = TalkiePose.LISTENING,
+                    modifier = Modifier.size(38.dp)
+                )
+
                 // Status dot
                 Box(
                     modifier = Modifier
@@ -256,6 +261,13 @@ fun MicActionBar(
                                     .scale(innerRingScale)
                                     .clip(CircleShape)
                                     .background(ringColor.copy(alpha = 0.28f))
+                            )
+                        } else if (micEnabled && !isProcessing) {
+                            Box(
+                                modifier = Modifier
+                                    .size(80.dp)
+                                    .clip(CircleShape)
+                                    .background(ChaoBlue.copy(alpha = 0.15f))
                             )
                         }
 

@@ -1,6 +1,7 @@
 package com.chao.mandarin.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -23,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -41,7 +44,7 @@ import com.chao.mandarin.ui.practice.PracticeHubScreen
 import com.chao.mandarin.ui.review.ReviewScreen
 import com.chao.mandarin.ui.settings.SettingsScreen
 import com.chao.mandarin.ui.summary.SessionSummaryScreen
-import com.chao.mandarin.ui.theme.ChaoBlue
+import com.chao.mandarin.ui.theme.TalkieTerracotta
 import com.chao.mandarin.ui.tonecamp.ToneCampScreen
 
 private const val ROUTE_TONE_CAMP = "tone_camp"
@@ -80,30 +83,36 @@ fun ChaoApp() {
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ) {
-                    ChaoDestination.entries.forEach { dest ->
-                        val selected = currentDestination?.hierarchy?.any { it.route == dest.route } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                navController.navigate(dest.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                Column {
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                    )
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ) {
+                        ChaoDestination.entries.forEach { dest ->
+                            val selected = currentDestination?.hierarchy?.any { it.route == dest.route } == true
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = {
+                                    navController.navigate(dest.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(dest.icon, contentDescription = stringResource(dest.labelRes)) },
-                            label = { Text(stringResource(dest.labelRes)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = ChaoBlue,
-                                selectedTextColor = ChaoBlue,
-                                indicatorColor = ChaoBlue.copy(alpha = 0.14f)
+                                },
+                                icon = { Icon(dest.icon, contentDescription = stringResource(dest.labelRes)) },
+                                label = { Text(stringResource(dest.labelRes)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = TalkieTerracotta,
+                                    selectedTextColor = TalkieTerracotta,
+                                    indicatorColor = TalkieTerracotta.copy(alpha = 0.16f)
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }

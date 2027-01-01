@@ -48,14 +48,16 @@ import com.chao.mandarin.domain.model.AppLanguage
 import com.chao.mandarin.domain.model.ChineseSegment
 import com.chao.mandarin.domain.model.CorrectionSeverity
 import com.chao.mandarin.domain.model.GrammarCorrection
-import com.chao.mandarin.ui.theme.AmoledBackground
 import com.chao.mandarin.ui.theme.ChaoAmber
 import com.chao.mandarin.ui.theme.ChaoBlue
 import com.chao.mandarin.ui.theme.ChaoUserBubble
+import com.chao.mandarin.ui.theme.TalkieTeal
+import com.chao.mandarin.ui.theme.TalkieUserBubbleDark
+import com.chao.mandarin.ui.theme.isTalkieDarkTheme
 
 /**
- * Right-aligned CHAO user Role Play bubble (matching screenshot #3) with:
- * - Orange "!" badge for genuine errors or blue "✦" badge for naturalness polish
+ * Right-aligned Talkie user Role Play bubble with:
+ * - Amber "!" badge for genuine errors or Teal "✦" badge for naturalness polish
  * - Optional circular 0–100 pronunciation score badge
  * - Improvement suggestions + expandable "Detailed explanation ⌄" accordion
  */
@@ -80,8 +82,7 @@ fun RolePlayCorrectionBubble(
     onOpenScoreDetail: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDarkAmoled = MaterialTheme.colorScheme.background == AmoledBackground
-    val bubbleColor = if (isDarkAmoled) Color(0xFF132838) else ChaoUserBubble
+    val bubbleColor = if (isTalkieDarkTheme()) TalkieUserBubbleDark else ChaoUserBubble
     var explanationExpanded by remember(correction) { mutableStateOf(false) }
 
     val showCorrectionCard = correction != null &&
@@ -106,7 +107,7 @@ fun RolePlayCorrectionBubble(
                     modifier = Modifier
                         .size(28.dp)
                         .clip(CircleShape)
-                        .background(if (isError) ChaoAmber else ChaoBlue)
+                        .background(if (isError) ChaoAmber else TalkieTeal)
                         .clickable { explanationExpanded = !explanationExpanded }
                 ) {
                     Icon(
@@ -254,7 +255,7 @@ fun RolePlayCorrectionBubble(
                                 else R.string.rp_natural_polish_title
                             ),
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (correction.severity == CorrectionSeverity.ERROR) ChaoAmber else ChaoBlue,
+                            color = if (correction.severity == CorrectionSeverity.ERROR) ChaoAmber else TalkieTeal,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f)
                         )

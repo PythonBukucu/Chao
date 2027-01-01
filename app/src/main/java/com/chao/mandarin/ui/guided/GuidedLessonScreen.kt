@@ -24,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Pause
@@ -74,9 +73,11 @@ import com.chao.mandarin.ui.components.MicActionBar
 import com.chao.mandarin.ui.components.PronunciationDetailSheet
 import com.chao.mandarin.ui.components.PronunciationScoreBadge
 import com.chao.mandarin.ui.components.RubyChineseText
+import com.chao.mandarin.ui.components.TalkieAvatarBadge
+import com.chao.mandarin.ui.components.TalkieMascotImage
+import com.chao.mandarin.ui.components.TalkiePose
 import com.chao.mandarin.ui.components.WordAnalysisSheet
 import com.chao.mandarin.ui.components.WordPreviewPopover
-import com.chao.mandarin.ui.theme.AmoledBackground
 import com.chao.mandarin.ui.theme.AmoledSurfaceElevated
 import com.chao.mandarin.ui.theme.ChaoAiBubble
 import com.chao.mandarin.ui.theme.ChaoBlue
@@ -85,6 +86,8 @@ import com.chao.mandarin.ui.theme.ChaoPopoverDark
 import com.chao.mandarin.ui.theme.ChaoRed
 import com.chao.mandarin.ui.theme.ChaoScoredBubble
 import com.chao.mandarin.ui.theme.ChaoScoredBubbleDark
+import com.chao.mandarin.ui.theme.TalkieJade
+import com.chao.mandarin.ui.theme.isTalkieDarkTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -98,10 +101,10 @@ fun GuidedLessonScreen(
     val context = LocalContext.current
     var showOverflowMenu by remember { mutableStateOf(false) }
 
-    val isDarkAmoled = MaterialTheme.colorScheme.background == AmoledBackground
+    val isDarkAmoled = isTalkieDarkTheme()
     val aiBubbleColor = if (isDarkAmoled) AmoledSurfaceElevated else ChaoAiBubble
     val scoredBubbleColor = if (isDarkAmoled) ChaoScoredBubbleDark else ChaoScoredBubble
-    val fillChipBg = if (isDarkAmoled) ChaoBlue.copy(alpha = 0.16f) else Color(0xFFE8F3FA)
+    val fillChipBg = if (isDarkAmoled) ChaoBlue.copy(alpha = 0.16f) else Color(0xFFFFF1E2)
 
     LaunchedEffect(state.messageRes, state.messageText) {
         val text = state.messageRes?.let { context.getString(it) } ?: state.messageText
@@ -296,12 +299,21 @@ fun GuidedLessonScreen(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // AI Teacher Prompt Bubble
-            Surface(
-                shape = RoundedCornerShape(topStart = 4.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 18.dp),
-                color = aiBubbleColor,
-                modifier = Modifier.fillMaxWidth(0.92f)
+            // AI Teacher Prompt Bubble with Talkie avatar
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
+                TalkieAvatarBadge(
+                    size = 34.dp,
+                    pose = TalkiePose.AVATAR
+                )
+                Surface(
+                    shape = RoundedCornerShape(topStart = 4.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 18.dp),
+                    color = aiBubbleColor,
+                    modifier = Modifier.weight(1f)
+                ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     if (state.showPromptText) {
                         RubyChineseText(
@@ -343,6 +355,7 @@ fun GuidedLessonScreen(
                             onClick = viewModel::toggleTranslation
                         )
                     }
+                }
                 }
             }
 
@@ -646,12 +659,22 @@ private fun LessonSummaryContent(
             .verticalScroll(rememberScrollState())
             .padding(24.dp)
     ) {
-        Icon(
-            imageVector = Icons.Rounded.CheckCircle,
-            contentDescription = null,
-            tint = ChaoGreen,
-            modifier = Modifier.size(56.dp)
+        TalkieMascotImage(
+            pose = TalkiePose.CELEBRATE,
+            modifier = Modifier.size(124.dp)
         )
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = TalkieJade.copy(alpha = 0.14f)
+        ) {
+            Text(
+                text = stringResource(R.string.talkie_cheer_badge),
+                style = MaterialTheme.typography.labelMedium,
+                color = TalkieJade,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
+            )
+        }
         Text(
             text = stringResource(R.string.guided_summary_title),
             style = MaterialTheme.typography.headlineSmall,

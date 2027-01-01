@@ -82,10 +82,13 @@ import com.chao.mandarin.R
 import com.chao.mandarin.data.local.db.SessionEntity
 import com.chao.mandarin.domain.model.RegisterStyle
 import com.chao.mandarin.domain.model.VoiceGender
-import com.chao.mandarin.ui.theme.AmoledBackground
+import com.chao.mandarin.ui.components.TalkieMascotImage
+import com.chao.mandarin.ui.components.TalkiePose
 import com.chao.mandarin.ui.theme.AmoledSurfaceElevated
 import com.chao.mandarin.ui.theme.ChaoAiBubble
 import com.chao.mandarin.ui.theme.ChaoBlue
+import com.chao.mandarin.ui.theme.TalkieTerracotta
+import com.chao.mandarin.ui.theme.isTalkieDarkTheme
 import java.text.DateFormat
 import java.util.Date
 
@@ -99,7 +102,7 @@ fun CustomizeTopicsScreen(
     viewModel: CustomizeTopicsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isDarkAmoled = MaterialTheme.colorScheme.background == AmoledBackground
+    val isDarkAmoled = isTalkieDarkTheme()
     val inputBg = if (isDarkAmoled) AmoledSurfaceElevated else ChaoAiBubble
     val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
@@ -172,6 +175,33 @@ fun CustomizeTopicsScreen(
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+            // Compact Talkie Scene Director banner (auto-hidden when keyboard is open so inputs stay unobstructed)
+            if (!isKeyboardOpen) {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = TalkieTerracotta.copy(alpha = if (isDarkAmoled) 0.14f else 0.09f),
+                    border = BorderStroke(1.dp, TalkieTerracotta.copy(alpha = 0.25f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    ) {
+                        TalkieMascotImage(
+                            pose = TalkiePose.HERO,
+                            modifier = Modifier.size(56.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.customize_talkie_prompt),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
             // Quick-pick preset chips
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(state.presets, key = { it.id }) { preset ->

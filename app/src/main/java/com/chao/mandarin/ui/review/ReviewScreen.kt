@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -67,6 +66,8 @@ import com.chao.mandarin.data.local.db.VocabCardEntity
 import com.chao.mandarin.domain.model.AppLanguage
 import com.chao.mandarin.domain.usecase.FsrsRating
 import com.chao.mandarin.ui.components.PronunciationScoreBadge
+import com.chao.mandarin.ui.components.TalkieEmptyStateCard
+import com.chao.mandarin.ui.components.TalkiePose
 import com.chao.mandarin.ui.components.WordAnalysisSheet
 import com.chao.mandarin.ui.theme.ChaoAmber
 import com.chao.mandarin.ui.theme.ChaoBlue
@@ -265,37 +266,24 @@ private fun FlashcardsTab(
             }
         } else {
             item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(22.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (state.starredCards.isEmpty()) Icons.AutoMirrored.Rounded.MenuBook else Icons.Rounded.CheckCircle,
-                            contentDescription = null,
-                            tint = if (state.starredCards.isEmpty()) ChaoBlue else ChaoGreen,
-                            modifier = Modifier.size(40.dp)
-                        )
-                        Text(
-                            text = stringResource(
-                                if (state.starredCards.isEmpty()) R.string.review_empty_deck
-                                else R.string.review_all_caught_up
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                val deckEmpty = state.starredCards.isEmpty()
+                TalkieEmptyStateCard(
+                    pose = if (deckEmpty) TalkiePose.HERO else TalkiePose.CELEBRATE,
+                    badgeText = if (deckEmpty) null else stringResource(R.string.talkie_cheer_badge),
+                    title = stringResource(
+                        if (deckEmpty) R.string.review_empty_deck_title
+                        else R.string.review_caught_up_title
+                    ),
+                    body = stringResource(
+                        if (deckEmpty) R.string.review_empty_deck
+                        else R.string.review_all_caught_up
+                    ),
+                    action = {
                         OutlinedButton(onClick = onOpenDictionary, shape = RoundedCornerShape(12.dp)) {
                             Text(stringResource(R.string.practice_hub_dict_cta))
                         }
                     }
-                }
+                )
             }
         }
 
@@ -388,7 +376,7 @@ private fun FsrsActiveCard(
                     Text(stringResource(R.string.action_model))
                 }
                 OutlinedButton(onClick = { onPlay(card.simplified, true) }, shape = RoundedCornerShape(10.dp)) {
-                    Text("🐢 0.7×")
+                    Text("🐢 0.6×")
                 }
             }
 
@@ -604,17 +592,12 @@ private fun MistakesMemoryTab(
 
         if (state.mistakes.isEmpty()) {
             item {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Text(
-                        text = stringResource(R.string.review_no_mistakes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = ChaoGreen,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
+                TalkieEmptyStateCard(
+                    pose = TalkiePose.CELEBRATE,
+                    badgeText = stringResource(R.string.talkie_cheer_badge),
+                    title = stringResource(R.string.review_no_mistakes_title),
+                    body = stringResource(R.string.review_no_mistakes)
+                )
             }
         } else {
             items(state.mistakes, key = { it.id }) { m ->
@@ -694,17 +677,11 @@ private fun SessionsArchiveTab(
     ) {
         if (sessions.isEmpty()) {
             item {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Text(
-                        text = stringResource(R.string.review_no_sessions),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
+                TalkieEmptyStateCard(
+                    pose = TalkiePose.HERO,
+                    title = stringResource(R.string.review_no_sessions_title),
+                    body = stringResource(R.string.review_no_sessions)
+                )
             }
         } else {
             items(sessions, key = { it.id }) { session ->

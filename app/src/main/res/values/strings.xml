@@ -64,8 +64,8 @@
     <string name="settings_language_tr">Türkçe</string>
     <string name="settings_language_en">English</string>
     <string name="settings_theme_label">Theme</string>
-    <string name="settings_theme_light">Talkie Light</string>
-    <string name="settings_theme_dark">AMOLED Dark</string>
+    <string name="settings_theme_light">Talkie Warm Light</string>
+    <string name="settings_theme_dark">Talkie Night (Deep Slate)</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_tts_speed_label">TTS Speaking Speed (Normal)</string>
     <string name="settings_tts_speed_slow">0.75× Slow</string>
@@ -146,8 +146,8 @@
     <string name="detail_expected_tone">Expected tone: %1$s</string>
     <string name="detail_heard_tone">Detected tone: %1$s</string>
     <string name="detail_tone_unclear">Unclear</string>
-    <string name="detail_accuracy_short">Accuracy %1$d</string>
-    <string name="detail_tone_short">Tone %1$d</string>
+    <string name="detail_accuracy_short">Pronunciation (Azure) %1$d</string>
+    <string name="detail_tone_short">Tone (F0) %1$d</string>
     <string name="detail_no_f0_hint">Not enough voiced pitch detected on this syllable. Speak slightly louder closer to the mic.</string>
     <string name="sandhi_33">Tone Sandhi (3+3 → 2+3): First 3rd tone naturally rises like a 2nd tone.</string>
     <string name="sandhi_bu">Tone Sandhi (不 → bú): Before a 4th tone, 不 rises to 2nd tone.</string>
@@ -216,7 +216,7 @@
     <string name="rp_suggestion_target">Lock Target</string>
     <string name="rp_suggestion_send">Send</string>
     <string name="rp_locked_target_label">Practice target (tap mic to score tones)</string>
-    <string name="rp_ai_thinking">Thinking…</string>
+    <string name="rp_ai_thinking">Talkie is thinking…</string>
     <string name="rp_regenerate">Regenerate reply</string>
     <string name="rp_stt_empty">Could not catch clear speech. Try speaking closer to the mic.</string>
     <string name="rp_needs_llm_key">Add your Gemini Free (gemini-3.5-flash-lite) key in Settings for live chat.</string>
@@ -296,4 +296,19 @@
     <string name="backup_export_json">Export JSON</string>
     <string name="backup_import_json">Import JSON</string>
     <string name="backup_clear_cache">Clear TTS &amp; Restored Audio Cache</string>
+
+    <!-- Talkie Mascot & Concept 3 Companion Copy -->
+    <string name="home_talkie_welcome_title">Hi! I\'m Talkie</string>
+    <string name="home_talkie_welcome_speech">My headphones and mic are ready! Let\'s practice the 4 tones and everyday Mandarin together.</string>
+    <string name="home_hero_cta_roleplay">Start Role Play</string>
+    <string name="home_hero_cta_tones">4 Tones Camp</string>
+    <string name="home_status_ready_pill">AI &amp; Voice Ready ✓</string>
+    <string name="home_status_setup_pill">API Setup</string>
+    <string name="home_live_preview_badge">Live Preview</string>
+    <string name="customize_talkie_prompt">Which scene should we act out in Mandarin? Pick a preset or invent your own!</string>
+    <string name="talkie_cheer_badge">好棒! Hǎo bàng! · Great Job!</string>
+    <string name="review_empty_deck_title">Your Flashcard Deck Awaits</string>
+    <string name="review_caught_up_title">All Caught Up Today!</string>
+    <string name="review_no_mistakes_title">Spotless Tone Ledger!</string>
+    <string name="review_no_sessions_title">Start Your First Scene</string>
 </resources>

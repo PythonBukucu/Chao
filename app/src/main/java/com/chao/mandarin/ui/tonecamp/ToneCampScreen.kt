@@ -67,15 +67,19 @@ import com.chao.mandarin.ui.components.MicActionBar
 import com.chao.mandarin.ui.components.PronunciationDetailSheet
 import com.chao.mandarin.ui.components.PronunciationScoreBadge
 import com.chao.mandarin.ui.components.RubyChineseText
+import com.chao.mandarin.ui.components.TalkieAvatarBadge
+import com.chao.mandarin.ui.components.TalkiePose
 import com.chao.mandarin.ui.components.ToneContourChart
 import com.chao.mandarin.ui.components.sandhiShortTag
 import com.chao.mandarin.ui.components.toneBadgeText
-import com.chao.mandarin.ui.theme.AmoledBackground
 import com.chao.mandarin.ui.theme.ChaoBlue
 import com.chao.mandarin.ui.theme.ChaoGreen
 import com.chao.mandarin.ui.theme.ChaoRed
 import com.chao.mandarin.ui.theme.ChaoScoredBubble
 import com.chao.mandarin.ui.theme.ChaoScoredBubbleDark
+import com.chao.mandarin.ui.theme.TalkieJade
+import com.chao.mandarin.ui.theme.TalkieTerracotta
+import com.chao.mandarin.ui.theme.isTalkieDarkTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,7 +91,7 @@ fun ToneCampScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
-    val isDarkAmoled = MaterialTheme.colorScheme.background == AmoledBackground
+    val isDarkAmoled = isTalkieDarkTheme()
 
     LaunchedEffect(state.messageRes, state.messageText) {
         val text = state.messageRes?.let { context.getString(it) } ?: state.messageText
@@ -288,15 +292,15 @@ fun ToneCampScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = ChaoBlue.copy(alpha = 0.12f)
+                                shape = RoundedCornerShape(50),
+                                color = TalkieTerracotta
                             ) {
                                 Text(
                                     text = card.patternLabel,
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = ChaoBlue,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    color = androidx.compose.ui.graphics.Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                                 )
                             }
 
@@ -317,11 +321,30 @@ fun ToneCampScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
 
-                            Text(
-                                text = card.tip(state.language),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            // Talkie coach tip pill with listening fox avatar
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = TalkieJade.copy(alpha = if (isDarkAmoled) 0.14f else 0.10f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                                ) {
+                                    TalkieAvatarBadge(
+                                        size = 36.dp,
+                                        pose = TalkiePose.LISTENING,
+                                        accentColor = TalkieJade
+                                    )
+                                    Text(
+                                        text = card.tip(state.language),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
 
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),

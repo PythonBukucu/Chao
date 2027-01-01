@@ -4,10 +4,25 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Deep Slate Concept 3 backdrop -->
     <path
-        android:fillColor="#1DA1F2"
+        android:fillColor="#0F172A"
         android:pathData="M0,0h108v108h-108z" />
+    <!-- Subtle warm slate radial halo behind Talkie fox -->
     <path
-        android:fillColor="#1486CC"
-        android:pathData="M0,78 C36,64 72,92 108,74 L108,108 L0,108 Z" />
+        android:fillColor="#1A2742"
+        android:pathData="M54,18 C75,18 92,35 92,56 C92,77 75,94 54,94 C33,94 16,77 16,56 C16,35 33,18 54,18 Z" />
+    <!-- Gentle curved lower horizon accent -->
+    <path
+        android:fillColor="#152036"
+        android:pathData="M0,80 C34,68 74,88 108,74 L108,108 L0,108 Z" />
+    <!-- Subtle jade-mint spark dots -->
+    <path
+        android:fillColor="#10B981"
+        android:fillAlpha="0.45"
+        android:pathData="M24,30 C25.4,30 26.5,31.1 26.5,32.5 C26.5,33.9 25.4,35 24,35 C22.6,35 21.5,33.9 21.5,32.5 C21.5,31.1 22.6,30 24,30 Z" />
+    <path
+        android:fillColor="#F97316"
+        android:fillAlpha="0.45"
+        android:pathData="M85,34 C86.2,34 87.2,35 87.2,36.2 C87.2,37.4 86.2,38.4 85,38.4 C83.8,38.4 82.8,37.4 82.8,36.2 C82.8,35 83.8,34 85,34 Z" />
 </vector>

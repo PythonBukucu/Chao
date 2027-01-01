@@ -147,7 +147,7 @@ fun WordAnalysisSheet(
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.height(34.dp)
                 ) {
-                    Text(text = "🐢 0.7×", fontSize = 11.sp)
+                    Text(text = "🐢 0.6×", fontSize = 11.sp)
                 }
                 IconButton(onClick = onToggleStar) {
                     Icon(

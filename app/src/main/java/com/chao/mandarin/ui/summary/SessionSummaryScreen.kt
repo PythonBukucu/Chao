@@ -64,10 +64,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chao.mandarin.R
 import com.chao.mandarin.domain.model.CorrectionSeverity
 import com.chao.mandarin.ui.components.PronunciationScoreBadge
+import com.chao.mandarin.ui.components.TalkieMascotImage
+import com.chao.mandarin.ui.components.TalkiePose
 import com.chao.mandarin.ui.theme.ChaoAmber
 import com.chao.mandarin.ui.theme.ChaoBlue
 import com.chao.mandarin.ui.theme.ChaoGreen
 import com.chao.mandarin.ui.theme.ChaoRed
+import com.chao.mandarin.ui.theme.TalkieJade
+import com.chao.mandarin.ui.theme.TalkieTeal
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -137,10 +141,10 @@ fun SessionSummaryScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Hero card
+            // Hero card with celebrating Talkie fox
             item {
                 Card(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
@@ -150,9 +154,30 @@ fun SessionSummaryScreen(
                             .fillMaxWidth()
                             .padding(18.dp)
                     ) {
-                        PronunciationScoreBadge(score = session?.averageScore ?: 0)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            TalkieMascotImage(
+                                pose = TalkiePose.CELEBRATE,
+                                modifier = Modifier.size(74.dp)
+                            )
+                            PronunciationScoreBadge(score = session?.averageScore ?: 0)
+                        }
                         Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = TalkieJade.copy(alpha = 0.14f)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.talkie_cheer_badge),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TalkieJade,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                )
+                            }
                             Text(
                                 text = session?.sceneTitle.orEmpty().ifBlank { stringResource(R.string.rp_title) },
                                 style = MaterialTheme.typography.titleLarge,
@@ -169,7 +194,7 @@ fun SessionSummaryScreen(
                             )
                             val archived = session?.isOffloadedToDrive == true
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(50),
                                 color = (if (archived) ChaoGreen else ChaoBlue).copy(alpha = 0.13f)
                             ) {
                                 Row(
@@ -262,7 +287,7 @@ fun SessionSummaryScreen(
             } else {
                 items(state.corrections) { item ->
                     val isError = item.correction.severity == CorrectionSeverity.ERROR
-                    val accent = if (isError) ChaoAmber else ChaoBlue
+                    val accent = if (isError) ChaoAmber else TalkieTeal
                     Card(
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)

@@ -1,22 +1,35 @@
 package com.chao.mandarin.ui.theme
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import com.chao.mandarin.domain.model.ThemeMode
 
+val LocalTalkieDarkTheme = staticCompositionLocalOf { false }
+
+@Composable
+fun isTalkieDarkTheme(): Boolean = LocalTalkieDarkTheme.current
+
 private val LightColors = lightColorScheme(
-    primary = ChaoBlue,
+    primary = TalkieTerracotta,
     onPrimary = Color.White,
     primaryContainer = ChaoUserBubble,
     onPrimaryContainer = ChaoTextPrimary,
-    secondary = ChaoGreen,
+    secondary = TalkieJade,
     onSecondary = Color.White,
     secondaryContainer = ChaoScoredBubble,
     onSecondaryContainer = ChaoTextPrimary,
+    tertiary = TalkieTeal,
+    onTertiary = Color.White,
     background = ChaoSurfaceBg,
     onBackground = ChaoTextPrimary,
     surface = ChaoCardWhite,
@@ -28,14 +41,16 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkAmoledColors = darkColorScheme(
-    primary = ChaoBlue,
+    primary = TalkieTerracotta,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFF0D2D42),
+    primaryContainer = TalkieUserBubbleDark,
     onPrimaryContainer = AmoledTextPrimary,
-    secondary = ChaoGreen,
+    secondary = TalkieJade,
     onSecondary = Color.White,
     secondaryContainer = ChaoScoredBubbleDark,
     onSecondaryContainer = AmoledTextPrimary,
+    tertiary = TalkieTeal,
+    onTertiary = Color.White,
     background = AmoledBackground,
     onBackground = AmoledTextPrimary,
     surface = AmoledSurface,
@@ -56,9 +71,22 @@ fun ChaoMandarinTheme(
         ThemeMode.DARK_AMOLED -> true
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
-    MaterialTheme(
-        colorScheme = if (useDark) DarkAmoledColors else LightColors,
-        typography = ChaoTypography,
-        content = content
-    )
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val activity = view.context as? Activity
+            activity?.window?.let { window ->
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = !useDark
+                controller.isAppearanceLightNavigationBars = !useDark
+            }
+        }
+    }
+    CompositionLocalProvider(LocalTalkieDarkTheme provides useDark) {
+        MaterialTheme(
+            colorScheme = if (useDark) DarkAmoledColors else LightColors,
+            typography = ChaoTypography,
+            content = content
+        )
+    }
 }

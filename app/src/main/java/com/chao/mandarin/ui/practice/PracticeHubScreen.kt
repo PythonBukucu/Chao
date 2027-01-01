@@ -1,5 +1,6 @@
 package com.chao.mandarin.ui.practice
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chao.mandarin.R
 import com.chao.mandarin.data.repository.GuidedLesson
 import com.chao.mandarin.domain.model.AppLanguage
-import com.chao.mandarin.ui.theme.ChaoBlue
+import com.chao.mandarin.ui.components.TalkieAvatarBadge
+import com.chao.mandarin.ui.components.TalkieMascotImage
+import com.chao.mandarin.ui.components.TalkiePose
+import com.chao.mandarin.ui.theme.TalkieJade
+import com.chao.mandarin.ui.theme.TalkieTeal
+import com.chao.mandarin.ui.theme.TalkieTerracotta
 
 @Composable
 fun PracticeHubScreen(
@@ -62,25 +68,36 @@ fun PracticeHubScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = stringResource(R.string.practice_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                TalkieAvatarBadge(
+                    size = 48.dp,
+                    pose = TalkiePose.HERO,
+                    accentColor = TalkieTerracotta
                 )
-                Text(
-                    text = stringResource(R.string.home_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.practice_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = stringResource(R.string.home_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 
-        // Tone Camp Featured Card
+        // Tone Camp Featured Card (Jade Mint + Listening Fox)
         item {
             Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = ChaoBlue.copy(alpha = 0.11f)),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = TalkieJade.copy(alpha = 0.12f)),
+                border = BorderStroke(1.dp, TalkieJade.copy(alpha = 0.28f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onOpenToneCamp)
@@ -90,36 +107,47 @@ fun PracticeHubScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(44.dp)
-                                .background(ChaoBlue, RoundedCornerShape(12.dp))
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.weight(1f)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.GraphicEq,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.tone_camp_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .background(TalkieJade, RoundedCornerShape(10.dp))
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.GraphicEq,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSecondary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.tone_camp_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                             Text(
                                 text = stringResource(R.string.home_module_tone_camp_desc),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        TalkieMascotImage(
+                            pose = TalkiePose.LISTENING,
+                            modifier = Modifier.size(76.dp)
+                        )
                     }
                     Button(
                         onClick = onOpenToneCamp,
-                        colors = ButtonDefaults.buttonColors(containerColor = ChaoBlue),
+                        colors = ButtonDefaults.buttonColors(containerColor = TalkieJade),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(text = stringResource(R.string.practice_hub_tone_camp_cta))
@@ -134,11 +162,12 @@ fun PracticeHubScreen(
             }
         }
 
-        // Active Phase 2 Role Play & Customize Topics Card
+        // Active Phase 2 Role Play & Customize Topics Card (Terracotta + Hero Fox)
         item {
             Card(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, TalkieTerracotta.copy(alpha = 0.28f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -149,35 +178,47 @@ fun PracticeHubScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = ChaoBlue.copy(alpha = 0.14f)
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.weight(1f)
                         ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = TalkieTerracotta.copy(alpha = 0.14f)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.phase_badge_2),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = TalkieTerracotta,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.home_module_roleplay_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                             Text(
-                                text = stringResource(R.string.phase_badge_2),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = ChaoBlue,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                text = stringResource(R.string.home_module_roleplay_desc),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.home_module_roleplay_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f)
+                        TalkieMascotImage(
+                            pose = TalkiePose.HERO,
+                            modifier = Modifier.size(74.dp)
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.home_module_roleplay_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                     Button(
                         onClick = onOpenCustomizeTopics,
-                        colors = ButtonDefaults.buttonColors(containerColor = ChaoBlue),
+                        colors = ButtonDefaults.buttonColors(containerColor = TalkieTerracotta),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(text = stringResource(R.string.practice_hub_roleplay_cta))
@@ -192,11 +233,12 @@ fun PracticeHubScreen(
             }
         }
 
-        // Active Phase 3 Dictionary & 160 HSK 1 Words Card
+        // Active Phase 3 Dictionary & 160 HSK 1 Words Card (Talkie Teal)
         item {
             Card(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -211,13 +253,13 @@ fun PracticeHubScreen(
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(42.dp)
-                            .background(ChaoBlue.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
+                            .size(44.dp)
+                            .background(TalkieTeal.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                             contentDescription = null,
-                            tint = ChaoBlue
+                            tint = TalkieTeal
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
@@ -231,13 +273,13 @@ fun PracticeHubScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = ChaoBlue.copy(alpha = 0.12f)
+                                shape = RoundedCornerShape(50),
+                                color = TalkieTeal.copy(alpha = 0.12f)
                             ) {
                                 Text(
                                     text = stringResource(R.string.phase_badge_3),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = ChaoBlue,
+                                    color = TalkieTeal,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
@@ -253,7 +295,7 @@ fun PracticeHubScreen(
                         Text(
                             text = stringResource(R.string.practice_hub_dict_cta) + " →",
                             style = MaterialTheme.typography.labelLarge,
-                            color = ChaoBlue,
+                            color = TalkieTeal,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -289,8 +331,9 @@ private fun GuidedLessonCard(
     onClick: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -305,14 +348,14 @@ private fun GuidedLessonCard(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(42.dp)
-                    .background(ChaoBlue.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
+                    .size(44.dp)
+                    .background(TalkieTerracotta.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
             ) {
                 Text(
                     text = lesson.number.toString(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = ChaoBlue
+                    color = TalkieTerracotta
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -331,8 +374,8 @@ private fun GuidedLessonCard(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = ChaoBlue.copy(alpha = 0.1f)
+                    shape = RoundedCornerShape(50),
+                    color = TalkieTerracotta.copy(alpha = 0.1f)
                 ) {
                     Text(
                         text = stringResource(
@@ -341,7 +384,7 @@ private fun GuidedLessonCard(
                             lesson.steps.size
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = ChaoBlue,
+                        color = TalkieTerracotta,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
@@ -350,7 +393,7 @@ private fun GuidedLessonCard(
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                 contentDescription = null,
-                tint = ChaoBlue
+                tint = TalkieTerracotta
             )
         }
     }
