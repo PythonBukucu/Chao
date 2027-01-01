@@ -10,7 +10,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
-import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -71,10 +71,15 @@ class DefaultDriveHttpTransport @Inject constructor(
         contentType: String,
         bodyBytes: ByteArray
     ): DriveHttpResponse = withContext(Dispatchers.IO) {
-        val request = Request.Builder()
+        val mediaType = contentType.toMediaTypeOrNull()
+        val requestBuilder = Request.Builder()
             .url(url)
             .header("Authorization", "Bearer $accessToken")
-            .post(bodyBytes.toRequestBody(contentType.toMediaType()))
+        if (mediaType == null) {
+            requestBuilder.header("Content-Type", contentType)
+        }
+        val request = requestBuilder
+            .post(bodyBytes.toRequestBody(mediaType))
             .build()
         client.newCall(request).execute().use { resp ->
             DriveHttpResponse(

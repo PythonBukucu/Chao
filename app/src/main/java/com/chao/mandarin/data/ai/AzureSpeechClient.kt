@@ -70,7 +70,6 @@ class AzureSpeechClient @Inject constructor(
     private val json: Json,
     private val ttsAudioCache: TtsAudioCache
 ) {
-    private val wavMediaType = "audio/wav; codecs=audio/pcm; samplerate=16000".toMediaType()
     private val ssmlMediaType = "application/ssml+xml".toMediaType()
 
     suspend fun assessPronunciation(
@@ -97,7 +96,8 @@ class AzureSpeechClient @Inject constructor(
             val url = "https://$cleanRegion.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=zh-CN&format=detailed"
             val request = Request.Builder()
                 .url(url)
-                .post(wavBytes.toRequestBody(wavMediaType))
+                .post(wavBytes.toRequestBody(null))
+                .header("Content-Type", WAV_CONTENT_TYPE)
                 .header("Ocp-Apim-Subscription-Key", cleanKey)
                 .header("Accept", "application/json")
                 .header("Pronunciation-Assessment", headerB64)
@@ -133,7 +133,8 @@ class AzureSpeechClient @Inject constructor(
             val url = "https://$cleanRegion.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=$cleanLang&format=detailed"
             val request = Request.Builder()
                 .url(url)
-                .post(wavBytes.toRequestBody(wavMediaType))
+                .post(wavBytes.toRequestBody(null))
+                .header("Content-Type", WAV_CONTENT_TYPE)
                 .header("Ocp-Apim-Subscription-Key", cleanKey)
                 .header("Accept", "application/json")
                 .build()
@@ -224,6 +225,7 @@ class AzureSpeechClient @Inject constructor(
     }
 
     companion object {
+        const val WAV_CONTENT_TYPE = "audio/wav; codecs=audio/pcm; samplerate=16000"
         private val defaultJson = Json { ignoreUnknownKeys = true; isLenient = true }
 
         /**

@@ -1,11 +1,23 @@
 package com.chao.mandarin.data.ai
 
+import com.chao.mandarin.core.audio.TtsAudioCache
+import com.chao.mandarin.data.backup.DefaultDriveHttpTransport
 import com.chao.mandarin.domain.model.AzureSpeechTier
 import com.chao.mandarin.domain.model.VoiceGender
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.nio.file.Files
 
 class AzureSpeechClientTest {
 
@@ -165,5 +177,100 @@ class AzureSpeechClientTest {
         )
         assertEquals("zh-CN-XiaoxiaoNeural", f0Voice)
         assertFalse(f0Ssml.contains("<prosody"))
+    }
+
+    @Test
+    fun networkClients_instantiateWithoutMediaTypeCrash() {
+        val tempDir = Files.createTempDirectory("chao_tts_inst").toFile()
+        try {
+            val okHttp = OkHttpClient()
+            val json = Json { ignoreUnknownKeys = true; isLenient = true }
+            val cache = TtsAudioCache(tempDir)
+            AzureSpeechClient(okHttp, json, cache)
+            GeminiLlmClient(okHttp, json)
+            AzureFoundryLlmClient(okHttp, json)
+            ConnectionTester(okHttp, json)
+            DefaultDriveHttpTransport(okHttp)
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun assessPronunciationAndRecognizeSpeech_sendRawWavContentTypeHeader() = runBlocking {
+        val tempDir = Files.createTempDirectory("chao_tts_req").toFile()
+        try {
+            val capturedRequests = mutableListOf<Request>()
+            val mockJson = """
+                {
+                  "RecognitionStatus": "Success",
+                  "DisplayText": "你好",
+                  "NBest": [
+                    {
+                      "Display": "你好",
+                      "AccuracyScore": 91.0,
+                      "FluencyScore": 88.0,
+                      "CompletenessScore": 100.0,
+                      "PronScore": 90.0,
+                      "Words": [
+                        {
+                          "Word": "你好",
+                          "Offset": 0,
+                          "Duration": 4000000,
+                          "AccuracyScore": 91,
+                          "ErrorType": "None"
+                        }
+                      ]
+                    }
+                  ]
+                }
+            """.trimIndent()
+
+            val okHttp = OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    val req = chain.request()
+                    capturedRequests += req
+                    Response.Builder()
+                        .request(req)
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(mockJson.toResponseBody("application/json".toMediaType()))
+                        .build()
+                }
+                .build()
+            val json = Json { ignoreUnknownKeys = true; isLenient = true }
+            val speechClient = AzureSpeechClient(okHttp, json, TtsAudioCache(tempDir))
+
+            val assessResult = speechClient.assessPronunciation(
+                key = "test-key",
+                region = "swedencentral",
+                wavBytes = byteArrayOf(0x52, 0x49, 0x46, 0x46),
+                referenceText = "你好"
+            )
+            assertTrue(assessResult.isSuccess)
+            assertEquals("你好", assessResult.getOrThrow().recognizedText)
+            assertEquals(90, assessResult.getOrThrow().pronScore)
+
+            val sttResult = speechClient.recognizeSpeech(
+                key = "test-key",
+                region = "swedencentral",
+                wavBytes = byteArrayOf(0x52, 0x49, 0x46, 0x46),
+                language = "zh-CN"
+            )
+            assertTrue(sttResult.isSuccess)
+            assertEquals("你好", sttResult.getOrThrow())
+
+            assertEquals(2, capturedRequests.size)
+            capturedRequests.forEach { req ->
+                assertEquals(
+                    "audio/wav; codecs=audio/pcm; samplerate=16000",
+                    req.header("Content-Type")
+                )
+                assertNull(req.body?.contentType())
+            }
+        } finally {
+            tempDir.deleteRecursively()
+        }
     }
 }

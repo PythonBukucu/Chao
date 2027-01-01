@@ -12,11 +12,20 @@ import javax.inject.Singleton
  * Replays cost 0 quota and 0 network latency.
  */
 @Singleton
-class TtsAudioCache @Inject constructor(
-    @param:ApplicationContext private val context: Context
+class TtsAudioCache private constructor(
+    private val cacheDirProvider: () -> File
 ) {
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(
+        cacheDirProvider = { File(context.cacheDir, "tts_cache") }
+    )
+
+    internal constructor(cacheDirectory: File) : this(
+        cacheDirProvider = { cacheDirectory }
+    )
+
     private val cacheDir: File by lazy {
-        File(context.cacheDir, "tts_cache").apply { mkdirs() }
+        cacheDirProvider().apply { mkdirs() }
     }
 
     fun cacheKey(text: String, voiceName: String, slow: Boolean): String {
