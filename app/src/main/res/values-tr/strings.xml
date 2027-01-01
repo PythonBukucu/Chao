@@ -118,6 +118,10 @@
     <string name="mic_evaluating">Tonlar puanlanıyor…</string>
     <string name="mic_stop">Durdur</string>
     <string name="mic_permission_denied">Konuşma pratiği için mikrofon izni gerekli.</string>
+    <string name="mic_waiting_for_voice">Dinleniyor… konuşmaya başla</string>
+    <string name="mic_voice_detected">Ses algılandı · bitirince otomatik gönderilir</string>
+    <string name="mic_auto_sending">Konuşma tamamlandı · gönderiliyor…</string>
+    <string name="mic_no_speech_timeout">Ses algılanamadı. Tekrar dokunup konuşabilirsin.</string>
     <string name="action_skip">Geç</string>
     <string name="action_next">İleri</string>
     <string name="action_prev">Geri</string>
@@ -176,11 +180,12 @@
     <!-- Faz 2: Özel Senaryolar & Rol Yapma -->
     <string name="customize_title">Özel Senaryolar</string>
     <string name="customize_scene_label">Sahne</string>
-    <string name="customize_scene_placeholder">ör. 问路, 点咖啡…</string>
+    <string name="customize_scene_placeholder">ör. Restoranda sipariş, 问路…</string>
     <string name="customize_random">Rastgele</string>
     <string name="customize_user_role_label">Senin rolün</string>
     <string name="customize_ai_role_label">AI\'nın rolü</string>
-    <string name="customize_role_placeholder">Çince rol…</string>
+    <string name="customize_role_placeholder">Türkçe veya Çince rol (ör. Müşteri, 游客)…</string>
+    <string name="customize_clear_field">Temizle</string>
     <string name="customize_male_voice">Erkek ses</string>
     <string name="customize_female_voice">Kadın ses</string>
     <string name="customize_style_label">Konuşma Stili &amp; Seviye</string>

@@ -99,4 +99,106 @@ class SmartFreeLlmRouterTest {
         assertTrue(res.isFailure)
         assertTrue(gateway.calls.isEmpty())
     }
+
+    @Test
+    fun generateRolePlayReply_repairsChineseLeakedIntoTranslationTr() = runTest {
+        val responses = ArrayDeque(
+            listOf(
+                """{"ai_hanzi":"请问您想喝什么？","ai_segments":[],"translation_tr":"请问您想喝什么？","translation_en":"What would you like to drink?","completed_task_ids":[]}""",
+                """{"translation_tr":"Affedersiniz, ne içmek istersiniz?","translation_en":"Excuse me, what would you like to drink?"}"""
+            )
+        )
+        val gateway = object : LlmGateway {
+            var geminiCalls = 0
+            override suspend fun callFoundry(
+                credentials: ApiCredentials,
+                systemPrompt: String,
+                userPrompt: String,
+                maxTokens: Int
+            ): Result<String> = Result.failure(RuntimeException("unused"))
+
+            override suspend fun callGemini(
+                credentials: ApiCredentials,
+                systemPrompt: String,
+                userPrompt: String,
+                maxTokens: Int
+            ): Result<String> {
+                geminiCalls++
+                return Result.success(responses.removeFirst())
+            }
+        }
+        val router = SmartFreeLlmRouter(gateway, json)
+        val config = com.chao.mandarin.domain.model.RolePlayScenarioConfig(
+            scene = "Kahve",
+            userRole = "Müşteri",
+            aiRole = "Barista"
+        )
+        val res = router.generateRolePlayReply(
+            providerMode = LlmProviderType.GEMINI_FREE,
+            credentials = bothCreds.copy(azureFoundryKey = ""),
+            config = config,
+            tasks = emptyList(),
+            history = emptyList(),
+            userLatestHanzi = "你好"
+        )
+        assertTrue(res.isSuccess)
+        val reply = res.getOrThrow()
+        assertEquals(2, gateway.geminiCalls)
+        assertEquals("Affedersiniz, ne içmek istersiniz?", reply.translationTr)
+        assertEquals("What would you like to drink?", reply.translationEn)
+    }
+
+    @Test
+    fun generateTurnCoaching_sanitizesCjkFromSuggestionsAndRepairsUserTranslation() = runTest {
+        val responses = ArrayDeque(
+            listOf(
+                """
+                {
+                  "user_segments":[],
+                  "user_translation_tr":"我想喝茶。",
+                  "user_translation_en":"I want to drink tea.",
+                  "correction":{"severity":"NONE"},
+                  "suggestions":[
+                    {"hanzi":"谢谢！","segments":[],"translation_tr":"谢谢！","translation_en":"Thanks!"}
+                  ]
+                }
+                """.trimIndent(),
+                """{"translation_tr":"Çay içmek istiyorum.","translation_en":"I want to drink tea."}"""
+            )
+        )
+        val gateway = object : LlmGateway {
+            override suspend fun callFoundry(
+                credentials: ApiCredentials,
+                systemPrompt: String,
+                userPrompt: String,
+                maxTokens: Int
+            ): Result<String> = Result.failure(RuntimeException("unused"))
+
+            override suspend fun callGemini(
+                credentials: ApiCredentials,
+                systemPrompt: String,
+                userPrompt: String,
+                maxTokens: Int
+            ): Result<String> = Result.success(responses.removeFirst())
+        }
+        val router = SmartFreeLlmRouter(gateway, json)
+        val config = com.chao.mandarin.domain.model.RolePlayScenarioConfig(
+            scene = "Kafe",
+            userRole = "Müşteri",
+            aiRole = "Barista"
+        )
+        val res = router.generateTurnCoaching(
+            providerMode = LlmProviderType.GEMINI_FREE,
+            credentials = bothCreds.copy(azureFoundryKey = ""),
+            config = config,
+            previousAiLine = "想喝什么？",
+            userUtterance = "我想喝茶。",
+            latestAiLine = "好的！"
+        )
+        assertTrue(res.isSuccess)
+        val coaching = res.getOrThrow()
+        assertEquals("Çay içmek istiyorum.", coaching.userTranslationTr)
+        assertEquals("", coaching.suggestions.first().translationTr)
+        assertEquals("Thanks!", coaching.suggestions.first().translationEn)
+    }
 }

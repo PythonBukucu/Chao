@@ -154,6 +154,7 @@ fun ToneCampScreen(
                 isRecording = state.isRecording,
                 isProcessing = state.isProcessing,
                 amplitude = state.amplitude,
+                micLiveState = state.micLiveState,
                 onStartRecording = viewModel::startRecording,
                 onStopRecording = viewModel::stopRecordingAndEvaluate,
                 onPermissionDenied = viewModel::onPermissionDenied,

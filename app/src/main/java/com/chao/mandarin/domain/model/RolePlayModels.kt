@@ -1,5 +1,6 @@
 package com.chao.mandarin.domain.model
 
+import com.chao.mandarin.core.chinese.TranslationSanitizer
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -36,10 +37,13 @@ data class GrammarCorrection(
     val examples: List<String> = emptyList(),
     val audioToneNote: String? = null
 ) {
-    fun improvedTranslation(language: AppLanguage): String = when (language) {
-        AppLanguage.TURKISH -> improvedTranslationTr.ifBlank { improvedTranslationEn }
-        AppLanguage.ENGLISH -> improvedTranslationEn.ifBlank { improvedTranslationTr }
-    }
+    fun improvedTranslation(language: AppLanguage): String =
+        TranslationSanitizer.selectCleanTranslation(
+            tr = improvedTranslationTr,
+            en = improvedTranslationEn,
+            language = language,
+            sourceHanzi = improvedHanzi
+        )
 
     fun explanation(language: AppLanguage): String = when (language) {
         AppLanguage.TURKISH -> explanationTr.ifBlank { explanationEn }
@@ -73,10 +77,13 @@ data class ReplySuggestion(
     val translationTr: String,
     val translationEn: String
 ) {
-    fun translation(language: AppLanguage): String = when (language) {
-        AppLanguage.TURKISH -> translationTr.ifBlank { translationEn }
-        AppLanguage.ENGLISH -> translationEn.ifBlank { translationTr }
-    }
+    fun translation(language: AppLanguage): String =
+        TranslationSanitizer.selectCleanTranslation(
+            tr = translationTr,
+            en = translationEn,
+            language = language,
+            sourceHanzi = hanzi
+        )
 }
 
 @Serializable

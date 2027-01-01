@@ -118,6 +118,10 @@
     <string name="mic_evaluating">Scoring tones…</string>
     <string name="mic_stop">Stop</string>
     <string name="mic_permission_denied">Microphone permission is required for speaking practice.</string>
+    <string name="mic_waiting_for_voice">Listening… start speaking</string>
+    <string name="mic_voice_detected">Voice detected · auto-sends when you pause</string>
+    <string name="mic_auto_sending">Speech complete · sending…</string>
+    <string name="mic_no_speech_timeout">No speech detected. Tap the mic and try again.</string>
     <string name="action_skip">Skip</string>
     <string name="action_next">Next</string>
     <string name="action_prev">Back</string>
@@ -176,11 +180,12 @@
     <!-- Phase 2: Customize Topics & Role Play -->
     <string name="customize_title">Customize Topics</string>
     <string name="customize_scene_label">Scene</string>
-    <string name="customize_scene_placeholder">e.g. 问路, 点咖啡…</string>
+    <string name="customize_scene_placeholder">e.g. Ordering at a restaurant, 问路…</string>
     <string name="customize_random">Random</string>
     <string name="customize_user_role_label">Your role</string>
     <string name="customize_ai_role_label">AI\'s role</string>
-    <string name="customize_role_placeholder">Role in Chinese…</string>
+    <string name="customize_role_placeholder">Role in English or Chinese (e.g. Customer, 游客)…</string>
+    <string name="customize_clear_field">Clear</string>
     <string name="customize_male_voice">Male voice</string>
     <string name="customize_female_voice">Female voice</string>
     <string name="customize_style_label">Speaking Style &amp; Level</string>

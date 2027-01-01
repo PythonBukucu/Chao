@@ -75,4 +75,56 @@ class LlmJsonCleanerAndSchemaTest {
         val displayOnlyJson = """{"RecognitionStatus":"Success","DisplayText":"你好。"}"""
         assertEquals("你好。", AzureSpeechClient.parseSimpleSttJson(displayOnlyJson))
     }
+
+    @Test
+    fun fastReplyAndCoachingDtos_acceptExplicitAndLegacyTranslationKeys() {
+        val explicitReply = """
+            {"ai_hanzi":"你好！","ai_segments":[],"translation_tr":"Merhaba!","translation_en":"Hello!","completed_task_ids":[]}
+        """.trimIndent()
+        val explicitDto = json.decodeFromString(FastReplyDto.serializer(), explicitReply)
+        assertEquals("Merhaba!", explicitDto.translationTr)
+        assertEquals("Hello!", explicitDto.translationEn)
+
+        val explicitCoaching = """
+            {
+              "user_segments":[],
+              "user_translation_tr":"Ben Türküm.",
+              "user_translation_en":"I am Turkish.",
+              "correction":{
+                "severity":"POLISH",
+                "improved_hanzi":"我是土耳其人。",
+                "improved_translation_tr":"Ben Türkiyeliyim.",
+                "improved_translation_en":"I am from Turkey."
+              },
+              "suggestions":[
+                {"hanzi":"谢谢！","translation_tr":"Teşekkürler!","translation_en":"Thanks!"}
+              ]
+            }
+        """.trimIndent()
+        val coachDto = json.decodeFromString(TurnCoachingDto.serializer(), explicitCoaching)
+        assertEquals("Ben Türküm.", coachDto.userTranslationTr)
+        assertEquals("Ben Türkiyeliyim.", coachDto.correction.improvedTranslationTr)
+        assertEquals("Teşekkürler!", coachDto.suggestions.first().translationTr)
+    }
+
+    @Test
+    fun rolePlayPrompts_explicitlyForbidChineseInsideTranslationFields() {
+        val cfg = com.chao.mandarin.domain.model.RolePlayScenarioConfig(
+            scene = "Restoran",
+            userRole = "Müşteri",
+            aiRole = "Garson"
+        )
+        val openPrompt = LlmPrompts.buildOpeningSystemPrompt(cfg)
+        val replyPrompt = LlmPrompts.buildFastReplySystemPrompt(cfg, emptyList())
+        val coachPrompt = LlmPrompts.buildCoachingSystemPrompt(cfg)
+        val repairPrompt = LlmPrompts.buildTranslationRepairSystemPrompt()
+
+        assertTrue(openPrompt.contains("translation_tr"))
+        assertTrue(openPrompt.contains("NEVER write Chinese characters"))
+        assertTrue(replyPrompt.contains("Turkish"))
+        assertTrue(replyPrompt.contains("translation_tr"))
+        assertTrue(coachPrompt.contains("user_translation_tr"))
+        assertTrue(coachPrompt.contains("improved_translation_tr"))
+        assertTrue(repairPrompt.contains("ZERO Chinese characters"))
+    }
 }

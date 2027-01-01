@@ -8,10 +8,12 @@ import androidx.lifecycle.viewModelScope
 import com.chao.mandarin.R
 import com.chao.mandarin.core.audio.AudioRecorderManager
 import com.chao.mandarin.core.audio.ChaoAudioPlayer
+import com.chao.mandarin.core.audio.MicLiveState
 import com.chao.mandarin.core.audio.RecordedAudio
 import com.chao.mandarin.core.chinese.ChineseSegmentNormalizer
 import com.chao.mandarin.core.chinese.DictionaryEntry
 import com.chao.mandarin.core.chinese.MandarinMiniLexicon
+import com.chao.mandarin.core.chinese.TranslationSanitizer
 import com.chao.mandarin.data.ai.AzureSpeechClient
 import com.chao.mandarin.data.ai.ChatHistoryTurn
 import com.chao.mandarin.data.ai.GeminiLlmClient
@@ -78,10 +80,13 @@ data class RolePlayMessageUi(
     val isCoachingLoading: Boolean = false,
     val createdAtEpochMs: Long = System.currentTimeMillis()
 ) {
-    fun translation(language: AppLanguage): String = when (language) {
-        AppLanguage.TURKISH -> translationTr.ifBlank { translationEn }
-        AppLanguage.ENGLISH -> translationEn.ifBlank { translationTr }
-    }
+    fun translation(language: AppLanguage): String =
+        TranslationSanitizer.selectCleanTranslation(
+            tr = translationTr,
+            en = translationEn,
+            language = language,
+            sourceHanzi = hanzi
+        )
 }
 
 enum class ActiveMicPurpose {
@@ -112,6 +117,7 @@ data class RolePlayUiState(
     val isRecordingChinese: Boolean = false,
     val isRecordingNative: Boolean = false,
     val amplitude: Float = 0f,
+    val micLiveState: MicLiveState = MicLiveState(),
     val isRecognizingStt: Boolean = false,
     val isAiTyping: Boolean = false,
     val isSynthesizingTts: Boolean = false,
@@ -210,6 +216,11 @@ class RolePlayViewModel @Inject constructor(
                 _uiState.update { it.copy(amplitude = amp) }
             }
         }
+        viewModelScope.launch {
+            audioRecorderManager.micLiveState.collect { live ->
+                _uiState.update { it.copy(micLiveState = live) }
+            }
+        }
         loadSession()
     }
 
@@ -294,6 +305,48 @@ class RolePlayViewModel @Inject constructor(
                 if (firstAi != null && chatMessages.size == 1 && creds.hasAzureSpeech) {
                     playChineseTts(firstAi.hanzi, slow = false)
                 }
+                if (creds.hasGemini || creds.hasAzureFoundry) {
+                    repairCorruptedMessageTranslations(chatMessages)
+                }
+            }
+        }
+    }
+
+    private fun repairCorruptedMessageTranslations(messages: List<RolePlayMessageUi>) {
+        val corrupted = messages.filter { msg ->
+            msg.hanzi.isNotBlank() &&
+                TranslationSanitizer.sanitizeSentenceTranslation(msg.translationTr, msg.hanzi).isBlank()
+        }
+        if (corrupted.isEmpty()) return
+        viewModelScope.launch {
+            for (msg in corrupted) {
+                val repaired = llmRouter.translateMandarinSentence(
+                    providerMode = latestPrefs.llmProvider,
+                    credentials = latestCreds,
+                    hanzi = msg.hanzi
+                ).getOrNull() ?: continue
+                val (newTr, newEn) = repaired
+                if (newTr.isBlank() && newEn.isBlank()) continue
+                var patched: RolePlayMessageUi? = null
+                _uiState.update { state ->
+                    state.copy(
+                        messages = state.messages.map { cur ->
+                            if (cur.id == msg.id) {
+                                val finalTr = TranslationSanitizer
+                                    .sanitizeSentenceTranslation(cur.translationTr, cur.hanzi)
+                                    .ifBlank { newTr }
+                                val finalEn = TranslationSanitizer
+                                    .sanitizeSentenceTranslation(cur.translationEn, cur.hanzi)
+                                    .ifBlank { newEn }
+                                cur.copy(
+                                    translationTr = finalTr,
+                                    translationEn = finalEn
+                                ).also { patched = it }
+                            } else cur
+                        }
+                    )
+                }
+                patched?.let { persistMessage(it) }
             }
         }
     }
@@ -412,12 +465,28 @@ class RolePlayViewModel @Inject constructor(
     fun startChineseMic() {
         if (activeMicPurpose != ActiveMicPurpose.NONE) return
         audioPlayer.stop()
-        val started = audioRecorderManager.startRecording(latestPrefs.audioSourceMode)
+        val started = audioRecorderManager.startRecording(
+            sourceMode = latestPrefs.audioSourceMode,
+            onAutoStop = ::stopChineseMicAndSendTurn,
+            onNoSpeechTimeout = ::onMicNoSpeechTimeout
+        )
         if (started) {
             activeMicPurpose = ActiveMicPurpose.CHINESE_TURN
             _uiState.update { it.copy(isRecordingChinese = true) }
         } else {
             _uiState.update { it.copy(messageRes = R.string.mic_permission_denied, messageText = null) }
+        }
+    }
+
+    private fun onMicNoSpeechTimeout() {
+        activeMicPurpose = ActiveMicPurpose.NONE
+        _uiState.update {
+            it.copy(
+                isRecordingChinese = false,
+                isRecordingNative = false,
+                messageRes = R.string.mic_no_speech_timeout,
+                messageText = null
+            )
         }
     }
 
@@ -489,6 +558,8 @@ class RolePlayViewModel @Inject constructor(
                 isUser = true,
                 hanzi = transcript,
                 segments = initialSegments,
+                translationTr = locked?.translationTr.orEmpty(),
+                translationEn = locked?.translationEn.orEmpty(),
                 localAudioPath = savedWavFile.absolutePath,
                 isEvaluatingAudio = true,
                 isCoachingLoading = latestCreds.hasAzureFoundry || latestCreds.hasGemini
@@ -574,7 +645,11 @@ class RolePlayViewModel @Inject constructor(
     fun startNativeHelperMic() {
         if (activeMicPurpose != ActiveMicPurpose.NONE) return
         audioPlayer.stop()
-        val started = audioRecorderManager.startRecording(latestPrefs.audioSourceMode)
+        val started = audioRecorderManager.startRecording(
+            sourceMode = latestPrefs.audioSourceMode,
+            onAutoStop = ::stopNativeHelperMic,
+            onNoSpeechTimeout = ::onMicNoSpeechTimeout
+        )
         if (started) {
             activeMicPurpose = ActiveMicPurpose.NATIVE_HELPER
             _uiState.update { it.copy(isRecordingNative = true) }

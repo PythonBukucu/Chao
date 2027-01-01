@@ -1,6 +1,7 @@
 package com.chao.mandarin.data.ai
 
 import com.chao.mandarin.core.chinese.ChineseSegmentNormalizer
+import com.chao.mandarin.core.chinese.TranslationSanitizer
 import com.chao.mandarin.domain.model.ApiCredentials
 import com.chao.mandarin.domain.model.AppLanguage
 import com.chao.mandarin.domain.model.CorrectionSeverity
@@ -121,6 +122,44 @@ class SmartFreeLlmRouter @Inject constructor(
         return Result.failure(lastError ?: IllegalStateException("LLM request failed"))
     }
 
+    suspend fun translateMandarinSentence(
+        providerMode: LlmProviderType,
+        credentials: ApiCredentials,
+        hanzi: String
+    ): Result<Pair<String, String>> {
+        val cleanHanzi = hanzi.trim()
+        if (cleanHanzi.isEmpty()) return Result.success("" to "")
+        val system = LlmPrompts.buildTranslationRepairSystemPrompt()
+        val user = "Mandarin sentence to translate:\n$cleanHanzi"
+        return routeJson(providerMode, credentials, system, user, maxTokens = 180).mapCatching { (raw, _) ->
+            val dto = json.decodeFromString(SentenceTranslationRepairDto.serializer(), raw)
+            val cleanTr = TranslationSanitizer.sanitizeSentenceTranslation(dto.translationTr, cleanHanzi)
+            val cleanEn = TranslationSanitizer.sanitizeSentenceTranslation(dto.translationEn, cleanHanzi)
+            cleanTr to cleanEn
+        }
+    }
+
+    private suspend fun ensureCleanTranslations(
+        providerMode: LlmProviderType,
+        credentials: ApiCredentials,
+        hanzi: String,
+        rawTr: String,
+        rawEn: String
+    ): Pair<String, String> {
+        val cleanTr = TranslationSanitizer.sanitizeSentenceTranslation(rawTr, hanzi)
+        val cleanEn = TranslationSanitizer.sanitizeSentenceTranslation(rawEn, hanzi)
+        if (hanzi.isBlank() || (cleanTr.isNotBlank() && cleanEn.isNotBlank())) {
+            return cleanTr to cleanEn
+        }
+        if (cleanTr.isNotBlank()) {
+            return cleanTr to cleanEn
+        }
+        val repaired = translateMandarinSentence(providerMode, credentials, hanzi).getOrNull()
+        val finalTr = cleanTr.ifBlank { repaired?.first.orEmpty() }
+        val finalEn = cleanEn.ifBlank { repaired?.second.orEmpty() }
+        return finalTr to finalEn
+    }
+
     suspend fun generateOpeningTurn(
         providerMode: LlmProviderType,
         credentials: ApiCredentials,
@@ -132,14 +171,22 @@ class SmartFreeLlmRouter @Inject constructor(
         return routeJson(providerMode, credentials, system, user, maxTokens = 850).mapCatching { (raw, provider) ->
             val dto = json.decodeFromString(OpeningTurnDto.serializer(), raw)
             require(dto.aiHanzi.isNotBlank()) { "LLM returned empty opening message" }
+            val cleanHanzi = dto.aiHanzi.trim()
+            val (cleanTr, cleanEn) = ensureCleanTranslations(
+                providerMode = providerMode,
+                credentials = credentials,
+                hanzi = cleanHanzi,
+                rawTr = dto.translationTr,
+                rawEn = dto.translationEn
+            )
             RolePlayOpeningResponse(
-                aiHanzi = dto.aiHanzi.trim(),
+                aiHanzi = cleanHanzi,
                 aiSegments = ChineseSegmentNormalizer.normalizeSegments(
-                    dto.aiHanzi,
+                    cleanHanzi,
                     dto.aiSegments.map { it.toInput() }
                 ),
-                translationTr = dto.translationTr.trim(),
-                translationEn = dto.translationEn.trim(),
+                translationTr = cleanTr,
+                translationEn = cleanEn,
                 suggestions = normalizeSuggestions(dto.suggestions),
                 provider = provider
             )
@@ -161,14 +208,22 @@ class SmartFreeLlmRouter @Inject constructor(
         return routeJson(providerMode, credentials, system, user, maxTokens = 450).mapCatching { (raw, provider) ->
             val dto = json.decodeFromString(FastReplyDto.serializer(), raw)
             require(dto.aiHanzi.isNotBlank()) { "LLM returned empty reply" }
+            val cleanHanzi = dto.aiHanzi.trim()
+            val (cleanTr, cleanEn) = ensureCleanTranslations(
+                providerMode = providerMode,
+                credentials = credentials,
+                hanzi = cleanHanzi,
+                rawTr = dto.translationTr,
+                rawEn = dto.translationEn
+            )
             RolePlayReplyResponse(
-                aiHanzi = dto.aiHanzi.trim(),
+                aiHanzi = cleanHanzi,
                 aiSegments = ChineseSegmentNormalizer.normalizeSegments(
-                    dto.aiHanzi,
+                    cleanHanzi,
                     dto.aiSegments.map { it.toInput() }
                 ),
-                translationTr = dto.translationTr.trim(),
-                translationEn = dto.translationEn.trim(),
+                translationTr = cleanTr,
+                translationEn = cleanEn,
                 completedTaskIds = dto.completedTaskIds.filter { id -> tasks.any { it.id == id } },
                 provider = provider
             )
@@ -197,6 +252,24 @@ AI's newest line (generate 3 quick replies to this): $latestAiLine
             }.getOrDefault(CorrectionSeverity.NONE)
 
             val improvedText = dto.correction.improvedHanzi.trim()
+            val (cleanUserTr, cleanUserEn) = ensureCleanTranslations(
+                providerMode = providerMode,
+                credentials = credentials,
+                hanzi = userUtterance.trim(),
+                rawTr = dto.userTranslationTr,
+                rawEn = dto.userTranslationEn
+            )
+            val (cleanImprovedTr, cleanImprovedEn) = if (improvedText.isNotEmpty()) {
+                ensureCleanTranslations(
+                    providerMode = providerMode,
+                    credentials = credentials,
+                    hanzi = improvedText,
+                    rawTr = dto.correction.improvedTranslationTr,
+                    rawEn = dto.correction.improvedTranslationEn
+                )
+            } else {
+                "" to ""
+            }
             val correction = GrammarCorrection(
                 severity = if (severity != CorrectionSeverity.NONE && improvedText.isBlank()) {
                     CorrectionSeverity.NONE
@@ -212,8 +285,8 @@ AI's newest line (generate 3 quick replies to this): $latestAiLine
                 } else {
                     emptyList()
                 },
-                improvedTranslationTr = dto.correction.improvedTranslationTr.trim(),
-                improvedTranslationEn = dto.correction.improvedTranslationEn.trim(),
+                improvedTranslationTr = cleanImprovedTr,
+                improvedTranslationEn = cleanImprovedEn,
                 explanationTr = dto.correction.explanationTr.trim(),
                 explanationEn = dto.correction.explanationEn.trim(),
                 grammarFormula = dto.correction.grammarFormula.trim(),
@@ -227,8 +300,8 @@ AI's newest line (generate 3 quick replies to this): $latestAiLine
                     userUtterance,
                     dto.userSegments.map { it.toInput() }
                 ),
-                userTranslationTr = dto.userTranslationTr.trim(),
-                userTranslationEn = dto.userTranslationEn.trim(),
+                userTranslationTr = cleanUserTr,
+                userTranslationEn = cleanUserEn,
                 correction = correction,
                 suggestions = normalizeSuggestions(dto.suggestions),
                 provider = provider
@@ -249,14 +322,22 @@ AI's newest line (generate 3 quick replies to this): $latestAiLine
         return routeJson(providerMode, credentials, system, user, maxTokens = 550).mapCatching { (raw, provider) ->
             val dto = json.decodeFromString(NativeHelperDto.serializer(), raw)
             require(dto.mandarinHanzi.isNotBlank()) { "LLM returned empty translation" }
+            val cleanHanzi = dto.mandarinHanzi.trim()
+            val (cleanTr, cleanEn) = ensureCleanTranslations(
+                providerMode = providerMode,
+                credentials = credentials,
+                hanzi = cleanHanzi,
+                rawTr = dto.translationTr,
+                rawEn = dto.translationEn
+            )
             NativeHelperResponse(
-                mandarinHanzi = dto.mandarinHanzi.trim(),
+                mandarinHanzi = cleanHanzi,
                 segments = ChineseSegmentNormalizer.normalizeSegments(
-                    dto.mandarinHanzi,
+                    cleanHanzi,
                     dto.segments.map { it.toInput() }
                 ),
-                translationTr = dto.translationTr.trim(),
-                translationEn = dto.translationEn.trim(),
+                translationTr = cleanTr,
+                translationEn = cleanEn,
                 noteTr = dto.noteTr.trim(),
                 noteEn = dto.noteEn.trim(),
                 provider = provider
@@ -307,8 +388,8 @@ AI's newest line (generate 3 quick replies to this): $latestAiLine
                     com.chao.mandarin.domain.model.WordExample(
                         hanzi = ex.hanzi.trim(),
                         pinyin = ChineseSegmentNormalizer.normalizePinyinString(ex.pinyin),
-                        translationTr = ex.translationTr.trim(),
-                        translationEn = ex.translationEn.trim()
+                        translationTr = TranslationSanitizer.sanitizeSentenceTranslation(ex.translationTr, ex.hanzi),
+                        translationEn = TranslationSanitizer.sanitizeSentenceTranslation(ex.translationEn, ex.hanzi)
                     )
                 },
                 cachedFromDb = false
@@ -320,15 +401,16 @@ AI's newest line (generate 3 quick replies to this): $latestAiLine
         dtos.filter { it.hanzi.isNotBlank() }
             .take(3)
             .mapIndexed { idx, dto ->
+                val cleanHanzi = dto.hanzi.trim()
                 ReplySuggestion(
-                    id = "sug_${idx}_${dto.hanzi.hashCode()}",
-                    hanzi = dto.hanzi.trim(),
+                    id = "sug_${idx}_${cleanHanzi.hashCode()}",
+                    hanzi = cleanHanzi,
                     segments = ChineseSegmentNormalizer.normalizeSegments(
-                        dto.hanzi,
+                        cleanHanzi,
                         dto.segments.map { it.toInput() }
                     ),
-                    translationTr = dto.translationTr.trim(),
-                    translationEn = dto.translationEn.trim()
+                    translationTr = TranslationSanitizer.sanitizeSentenceTranslation(dto.translationTr, cleanHanzi),
+                    translationEn = TranslationSanitizer.sanitizeSentenceTranslation(dto.translationEn, cleanHanzi)
                 )
             }
 

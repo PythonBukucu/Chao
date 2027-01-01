@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.chao.mandarin.R
 import com.chao.mandarin.core.audio.AudioRecorderManager
 import com.chao.mandarin.core.audio.ChaoAudioPlayer
+import com.chao.mandarin.core.audio.MicLiveState
 import com.chao.mandarin.data.ai.AzureSpeechClient
 import com.chao.mandarin.data.local.AppPreferencesRepository
 import com.chao.mandarin.data.local.SecretStoreRepository
@@ -34,6 +35,7 @@ data class ToneCampUiState(
     val voiceGender: VoiceGender = VoiceGender.FEMALE,
     val isRecording: Boolean = false,
     val amplitude: Float = 0f,
+    val micLiveState: MicLiveState = MicLiveState(),
     val isProcessing: Boolean = false,
     val isSynthesizing: Boolean = false,
     val evaluation: SpeechEvaluationOutput? = null,
@@ -62,6 +64,7 @@ class ToneCampViewModel @Inject constructor(
 
     private var latestPrefs = AppPreferences()
     private var latestCreds = ApiCredentials()
+    private var recordingActive = false
 
     private val _uiState = MutableStateFlow(
         ToneCampUiState(
@@ -94,6 +97,11 @@ class ToneCampViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            audioRecorderManager.micLiveState.collect { live ->
+                _uiState.update { it.copy(micLiveState = live) }
+            }
+        }
+        viewModelScope.launch {
             audioPlayer.playingId.collect { id ->
                 _uiState.update { it.copy(playingId = id) }
             }
@@ -103,6 +111,7 @@ class ToneCampViewModel @Inject constructor(
     fun selectCategory(category: ToneCampCategory) {
         if (_uiState.value.selectedCategory == category) return
         audioPlayer.stop()
+        recordingActive = false
         audioRecorderManager.cancelRecording()
         val cards = guidedLessonRepository.getToneCampCards(category)
         _uiState.update {
@@ -200,9 +209,19 @@ class ToneCampViewModel @Inject constructor(
     }
 
     fun startRecording() {
+        if (recordingActive) return
         audioPlayer.stop()
-        val started = audioRecorderManager.startRecording(latestPrefs.audioSourceMode)
-        if (!started) {
+        val started = audioRecorderManager.startRecording(
+            sourceMode = latestPrefs.audioSourceMode,
+            onAutoStop = ::stopRecordingAndEvaluate,
+            onNoSpeechTimeout = {
+                recordingActive = false
+                _uiState.update { it.copy(messageRes = R.string.mic_no_speech_timeout, messageText = null) }
+            }
+        )
+        if (started) {
+            recordingActive = true
+        } else {
             _uiState.update {
                 it.copy(messageRes = R.string.mic_permission_denied, messageText = null)
             }
@@ -210,7 +229,12 @@ class ToneCampViewModel @Inject constructor(
     }
 
     fun stopRecordingAndEvaluate() {
-        val card = _uiState.value.currentCard ?: return
+        if (!recordingActive) return
+        recordingActive = false
+        val card = _uiState.value.currentCard ?: run {
+            audioRecorderManager.cancelRecording()
+            return
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(isProcessing = true) }
             val recorded = audioRecorderManager.stopRecording()

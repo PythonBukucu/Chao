@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.chao.mandarin.R
 import com.chao.mandarin.core.audio.AudioRecorderManager
 import com.chao.mandarin.core.audio.ChaoAudioPlayer
+import com.chao.mandarin.core.audio.MicLiveState
 import com.chao.mandarin.data.ai.AzureSpeechClient
 import com.chao.mandarin.data.local.AppPreferencesRepository
 import com.chao.mandarin.data.local.SecretStoreRepository
@@ -56,6 +57,7 @@ data class GuidedLessonUiState(
     val isChoiceWrong: Boolean = false,
     val isRecording: Boolean = false,
     val amplitude: Float = 0f,
+    val micLiveState: MicLiveState = MicLiveState(),
     val isProcessing: Boolean = false,
     val isSynthesizing: Boolean = false,
     val currentEvaluation: SpeechEvaluationOutput? = null,
@@ -121,6 +123,7 @@ class GuidedLessonViewModel @Inject constructor(
     private var lastAnalysisPinyinHint: String = ""
     private var lastAnalysisContext: String = ""
     private val collectedWeakChars = mutableListOf<CharPronunciationScore>()
+    private var recordingActive = false
 
     private val _uiState = MutableStateFlow(
         GuidedLessonUiState(
@@ -161,6 +164,11 @@ class GuidedLessonViewModel @Inject constructor(
         viewModelScope.launch {
             audioRecorderManager.amplitude.collect { amp ->
                 _uiState.update { it.copy(amplitude = amp) }
+            }
+        }
+        viewModelScope.launch {
+            audioRecorderManager.micLiveState.collect { live ->
+                _uiState.update { it.copy(micLiveState = live) }
             }
         }
     }
@@ -242,15 +250,30 @@ class GuidedLessonViewModel @Inject constructor(
     }
 
     fun startRecording() {
+        if (recordingActive) return
         audioPlayer.stop()
-        val started = audioRecorderManager.startRecording(latestPrefs.audioSourceMode)
-        if (!started) {
+        val started = audioRecorderManager.startRecording(
+            sourceMode = latestPrefs.audioSourceMode,
+            onAutoStop = ::stopRecordingAndEvaluate,
+            onNoSpeechTimeout = {
+                recordingActive = false
+                _uiState.update { it.copy(messageRes = R.string.mic_no_speech_timeout, messageText = null) }
+            }
+        )
+        if (started) {
+            recordingActive = true
+        } else {
             _uiState.update { it.copy(messageRes = R.string.mic_permission_denied, messageText = null) }
         }
     }
 
     fun stopRecordingAndEvaluate() {
-        val step = _uiState.value.currentStep ?: return
+        if (!recordingActive) return
+        recordingActive = false
+        val step = _uiState.value.currentStep ?: run {
+            audioRecorderManager.cancelRecording()
+            return
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(isProcessing = true) }
             val recorded = audioRecorderManager.stopRecording()

@@ -5,8 +5,13 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,8 +31,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
@@ -82,11 +90,14 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chao.mandarin.R
+import com.chao.mandarin.core.audio.MicLiveState
+import com.chao.mandarin.core.audio.MicVadPhase
 import com.chao.mandarin.domain.model.ChineseSegment
 import com.chao.mandarin.domain.model.ReplySuggestion
 import com.chao.mandarin.ui.components.PronunciationDetailSheet
 import com.chao.mandarin.ui.components.RolePlayCorrectionBubble
 import com.chao.mandarin.ui.components.RubyChineseText
+import com.chao.mandarin.ui.components.VoiceActivityStatusBanner
 import com.chao.mandarin.ui.components.WordAnalysisSheet
 import com.chao.mandarin.ui.components.WordPreviewPopover
 import com.chao.mandarin.ui.theme.AmoledBackground
@@ -142,10 +153,12 @@ fun RolePlayScreen(
         modifier = modifier
             .fillMaxSize()
             .imePadding(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
@@ -305,11 +318,28 @@ fun RolePlayScreen(
                     )
                 }
 
+                // Live VAD voice detection banner & waveform
+                AnimatedVisibility(
+                    visible = state.isRecordingChinese,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    VoiceActivityStatusBanner(
+                        micLiveState = if (state.micLiveState.isRecording) state.micLiveState else MicLiveState(
+                            isRecording = true,
+                            phase = MicVadPhase.WAITING_FOR_VOICE,
+                            visualLevel = state.amplitude
+                        ),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+                }
+
                 // CHAO Role Play Bottom Bar (Screenshot #5): [A/中]  [Mic]  [💡]
                 RolePlayBottomBar(
                     isRecording = state.isRecordingChinese,
                     isProcessing = state.isRecognizingStt,
                     amplitude = state.amplitude,
+                    micLiveState = state.micLiveState,
                     suggestionsOpen = state.showSuggestionsPanel,
                     onNativeHelperClick = { viewModel.setNativeHelperVisible(true) },
                     onMicClick = {
@@ -502,6 +532,7 @@ fun RolePlayScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .imePadding()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -516,6 +547,20 @@ fun RolePlayScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                AnimatedVisibility(
+                    visible = state.isRecordingNative,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    VoiceActivityStatusBanner(
+                        micLiveState = if (state.micLiveState.isRecording) state.micLiveState else MicLiveState(
+                            isRecording = true,
+                            phase = MicVadPhase.WAITING_FOR_VOICE,
+                            visualLevel = state.amplitude
+                        )
+                    )
+                }
 
                 OutlinedTextField(
                     value = state.nativeHelperInput,
@@ -927,15 +972,28 @@ private fun RolePlayBottomBar(
     isRecording: Boolean,
     isProcessing: Boolean,
     amplitude: Float,
+    micLiveState: MicLiveState,
     suggestionsOpen: Boolean,
     onNativeHelperClick: () -> Unit,
     onMicClick: () -> Unit,
     onSuggestionsClick: () -> Unit
 ) {
-    val ringScale by animateFloatAsState(
-        targetValue = if (isRecording) 1.0f + (amplitude * 0.4f) else 1.0f,
-        animationSpec = tween(durationMillis = 90),
-        label = "rpMicRing"
+    val effectiveLevel = if (micLiveState.isRecording) micLiveState.visualLevel else amplitude
+    val isSpeaking = isRecording && micLiveState.phase == MicVadPhase.SPEAKING
+    val ringColor by animateColorAsState(
+        targetValue = if (isSpeaking) ChaoGreen else ChaoRed,
+        animationSpec = tween(durationMillis = 120),
+        label = "rpMicRingColor"
+    )
+    val outerRingScale by animateFloatAsState(
+        targetValue = if (isRecording) 1.0f + (effectiveLevel * 0.48f) else 1.0f,
+        animationSpec = tween(durationMillis = 80),
+        label = "rpMicOuterRing"
+    )
+    val innerRingScale by animateFloatAsState(
+        targetValue = if (isRecording) 1.0f + (effectiveLevel * 0.28f) else 1.0f,
+        animationSpec = tween(durationMillis = 80),
+        label = "rpMicInnerRing"
     )
 
     Row(
@@ -962,18 +1020,25 @@ private fun RolePlayBottomBar(
             )
         }
 
-        // Center big blue mic button
+        // Center big mic button with dual voice-reactive pulsing rings
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(84.dp)
+            modifier = Modifier.size(92.dp)
         ) {
             if (isRecording) {
                 Box(
                     modifier = Modifier
                         .size(72.dp)
-                        .scale(ringScale)
+                        .scale(outerRingScale)
                         .clip(CircleShape)
-                        .background(ChaoRed.copy(alpha = 0.22f))
+                        .background(ringColor.copy(alpha = 0.16f))
+                )
+                Box(
+                    modifier = Modifier
+                        .size(70.dp)
+                        .scale(innerRingScale)
+                        .clip(CircleShape)
+                        .background(ringColor.copy(alpha = 0.28f))
                 )
             }
             Box(
@@ -981,7 +1046,7 @@ private fun RolePlayBottomBar(
                 modifier = Modifier
                     .size(68.dp)
                     .clip(CircleShape)
-                    .background(if (isRecording) ChaoRed else ChaoBlue)
+                    .background(if (isRecording) ringColor else ChaoBlue)
                     .clickable(enabled = !isProcessing, onClick = onMicClick)
             ) {
                 when {
@@ -989,6 +1054,12 @@ private fun RolePlayBottomBar(
                         color = Color.White,
                         strokeWidth = 3.dp,
                         modifier = Modifier.size(28.dp)
+                    )
+                    isRecording && micLiveState.hasDetectedSpeech -> Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.Send,
+                        contentDescription = stringResource(R.string.mic_stop),
+                        tint = Color.White,
+                        modifier = Modifier.size(30.dp)
                     )
                     isRecording -> Icon(
                         imageVector = Icons.Rounded.Stop,

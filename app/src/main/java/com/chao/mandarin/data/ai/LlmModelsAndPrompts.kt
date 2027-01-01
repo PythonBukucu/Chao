@@ -8,8 +8,10 @@ import com.chao.mandarin.domain.model.RegisterStyle
 import com.chao.mandarin.domain.model.ReplySuggestion
 import com.chao.mandarin.domain.model.RolePlayScenarioConfig
 import com.chao.mandarin.domain.model.ScenarioTask
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 enum class LlmSourceProvider {
     AZURE_FOUNDRY,
@@ -70,39 +72,43 @@ data class RawSegmentDto(
     fun toInput(): RawSegmentInput = RawSegmentInput(hanzi = h, pinyin = p, glossTr = tr, glossEn = en)
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class SuggestionDto(
     val hanzi: String = "",
     val segments: List<RawSegmentDto> = emptyList(),
-    @SerialName("tr") val translationTr: String = "",
-    @SerialName("en") val translationEn: String = ""
+    @SerialName("translation_tr") @JsonNames("tr") val translationTr: String = "",
+    @SerialName("translation_en") @JsonNames("en") val translationEn: String = ""
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class OpeningTurnDto(
     @SerialName("ai_hanzi") val aiHanzi: String = "",
     @SerialName("ai_segments") val aiSegments: List<RawSegmentDto> = emptyList(),
-    @SerialName("tr") val translationTr: String = "",
-    @SerialName("en") val translationEn: String = "",
+    @SerialName("translation_tr") @JsonNames("tr") val translationTr: String = "",
+    @SerialName("translation_en") @JsonNames("en") val translationEn: String = "",
     val suggestions: List<SuggestionDto> = emptyList()
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class FastReplyDto(
     @SerialName("ai_hanzi") val aiHanzi: String = "",
     @SerialName("ai_segments") val aiSegments: List<RawSegmentDto> = emptyList(),
-    @SerialName("tr") val translationTr: String = "",
-    @SerialName("en") val translationEn: String = "",
+    @SerialName("translation_tr") @JsonNames("tr") val translationTr: String = "",
+    @SerialName("translation_en") @JsonNames("en") val translationEn: String = "",
     @SerialName("completed_task_ids") val completedTaskIds: List<String> = emptyList()
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class CorrectionDto(
     val severity: String = "NONE",
     @SerialName("improved_hanzi") val improvedHanzi: String = "",
     @SerialName("improved_segments") val improvedSegments: List<RawSegmentDto> = emptyList(),
-    @SerialName("improved_tr") val improvedTranslationTr: String = "",
-    @SerialName("improved_en") val improvedTranslationEn: String = "",
+    @SerialName("improved_translation_tr") @JsonNames("improved_tr") val improvedTranslationTr: String = "",
+    @SerialName("improved_translation_en") @JsonNames("improved_en") val improvedTranslationEn: String = "",
     @SerialName("explanation_tr") val explanationTr: String = "",
     @SerialName("explanation_en") val explanationEn: String = "",
     @SerialName("grammar_formula") val grammarFormula: String = "",
@@ -111,23 +117,32 @@ data class CorrectionDto(
     val examples: List<String> = emptyList()
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class TurnCoachingDto(
     @SerialName("user_segments") val userSegments: List<RawSegmentDto> = emptyList(),
-    @SerialName("user_tr") val userTranslationTr: String = "",
-    @SerialName("user_en") val userTranslationEn: String = "",
+    @SerialName("user_translation_tr") @JsonNames("user_tr", "tr") val userTranslationTr: String = "",
+    @SerialName("user_translation_en") @JsonNames("user_en", "en") val userTranslationEn: String = "",
     val correction: CorrectionDto = CorrectionDto(),
     val suggestions: List<SuggestionDto> = emptyList()
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class NativeHelperDto(
     @SerialName("mandarin_hanzi") val mandarinHanzi: String = "",
     val segments: List<RawSegmentDto> = emptyList(),
-    @SerialName("tr") val translationTr: String = "",
-    @SerialName("en") val translationEn: String = "",
+    @SerialName("translation_tr") @JsonNames("tr") val translationTr: String = "",
+    @SerialName("translation_en") @JsonNames("en") val translationEn: String = "",
     @SerialName("note_tr") val noteTr: String = "",
     @SerialName("note_en") val noteEn: String = ""
+)
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class SentenceTranslationRepairDto(
+    @SerialName("translation_tr") @JsonNames("tr") val translationTr: String = "",
+    @SerialName("translation_en") @JsonNames("en") val translationEn: String = ""
 )
 
 @Serializable
@@ -145,12 +160,13 @@ data class WordComponentDto(
     @SerialName("meaning_en") val meaningEn: String = ""
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class WordExampleDto(
     val hanzi: String = "",
     val pinyin: String = "",
-    @SerialName("tr") val translationTr: String = "",
-    @SerialName("en") val translationEn: String = ""
+    @SerialName("translation_tr") @JsonNames("tr") val translationTr: String = "",
+    @SerialName("translation_en") @JsonNames("en") val translationEn: String = ""
 )
 
 @Serializable
@@ -196,15 +212,17 @@ object LlmPrompts {
         memoryPromptBlock: String = ""
     ): String = """
 You are a Mandarin Chinese role-play partner inside the CHAO coaching app.
-STRICT RULES:
-- Use Simplified Chinese (简体) ONLY. Never use Traditional Chinese.
+STRICT FIELD LANGUAGE RULES:
+- Chinese dialogue fields ("ai_hanzi", "hanzi", segment "h") MUST be Simplified Chinese (简体汉字) ONLY — even if the scene or roles are written in Turkish or English. Never use Traditional Chinese.
+- Turkish translation fields ("translation_tr", segment "tr") MUST be natural Turkish (Türkçe) ONLY. NEVER write Chinese characters (汉字) or Pinyin inside "translation_tr".
+- English translation fields ("translation_en", segment "en") MUST be natural English ONLY. NEVER write Chinese characters (汉字) or Pinyin inside "translation_en".
 - Stay in character as "${config.aiRole}" talking to "${config.userRole}" in scene "${config.scene}".
 - ${registerInstruction(config.registerStyle)}
 - ${levelInstruction(config.hskLevel)}
-- Provide Pinyin WITH tone marks (e.g. "huǒchēpiào") and short word glosses in BOTH Turkish (tr) and English (en).
+- Provide Pinyin WITH tone marks (e.g. "huǒchēpiào") in "p".
 - Output ONE valid JSON object ONLY, no markdown, no extra prose.${formatMemorySection(memoryPromptBlock)}
 SCHEMA:
-{"ai_hanzi":"...","ai_segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"tr":"...","en":"...","suggestions":[{"hanzi":"...","segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"tr":"...","en":"..."}]}
+{"ai_hanzi":"...","ai_segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"translation_tr":"Türkçe çeviri","translation_en":"English translation","suggestions":[{"hanzi":"...","segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"translation_tr":"Türkçe çeviri","translation_en":"English translation"}]}
 Generate 3 short beginner-friendly reply suggestions the user can say next.
 """.trimIndent()
 
@@ -216,8 +234,10 @@ Generate 3 short beginner-friendly reply suggestions the user can say next.
         val taskLines = tasks.joinToString("\n") { "- id=\"${it.id}\" done=${it.isCompleted}: ${it.titleEn}" }
         return """
 You are a low-latency Mandarin Chinese role-play partner.
-STRICT RULES:
-- Simplified Chinese (简体) ONLY. Never use Traditional characters.
+STRICT FIELD LANGUAGE RULES:
+- Chinese dialogue fields ("ai_hanzi", segment "h") MUST be Simplified Chinese (简体汉字) ONLY — even if the scene or roles are written in Turkish or English. Never use Traditional characters.
+- "translation_tr" and segment "tr" MUST be natural Turkish (Türkçe) ONLY. NEVER write Chinese characters (汉字) or Pinyin in "translation_tr".
+- "translation_en" and segment "en" MUST be natural English ONLY. NEVER write Chinese characters (汉字) or Pinyin in "translation_en".
 - Character: "${config.aiRole}" speaking with "${config.userRole}" in scene "${config.scene}".
 - ${registerInstruction(config.registerStyle)}
 - ${levelInstruction(config.hskLevel)}
@@ -227,7 +247,7 @@ STRICT RULES:
 TASKS:
 $taskLines
 SCHEMA:
-{"ai_hanzi":"...","ai_segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"tr":"...","en":"...","completed_task_ids":["id"]}
+{"ai_hanzi":"...","ai_segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"translation_tr":"Türkçe çeviri","translation_en":"English translation","completed_task_ids":["id"]}
 """.trimIndent()
     }
 
@@ -237,8 +257,10 @@ SCHEMA:
     ): String = """
 You are a strict yet encouraging Mandarin Chinese coach running in the background.
 Analyze the user's latest Mandarin utterance AND generate 3 quick replies for the AI's latest line.
-STRICT PEDAGOGICAL RUBRIC:
-- Simplified Chinese (简体) ONLY.
+STRICT FIELD LANGUAGE RULES:
+- Chinese fields ("improved_hanzi", "hanzi", segment "h") MUST be Simplified Chinese (简体汉字) ONLY. Never use Traditional Chinese.
+- Turkish translation fields ("user_translation_tr", "improved_translation_tr", "translation_tr", segment "tr") MUST be natural Turkish (Türkçe) ONLY. NEVER write Chinese characters (汉字) or Pinyin in translation fields.
+- English translation fields ("user_translation_en", "improved_translation_en", "translation_en", segment "en") MUST be natural English ONLY. NEVER write Chinese characters (汉字) or Pinyin in translation fields.
 - ${registerInstruction(config.registerStyle)}
 - ${levelInstruction(config.hskLevel)}
 - severity MUST be:
@@ -251,7 +273,7 @@ STRICT PEDAGOGICAL RUBRIC:
 - Provide 3 beginner-level quick reply suggestions responding to the AI's latest line.
 - Output ONE valid JSON object ONLY, no markdown.${formatMemorySection(memoryPromptBlock)}
 SCHEMA:
-{"user_segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"user_tr":"...","user_en":"...","correction":{"severity":"NONE|POLISH|ERROR","improved_hanzi":"","improved_segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"improved_tr":"","improved_en":"","explanation_tr":"","explanation_en":"","grammar_formula":"","spoken_vs_bookish_tr":"","spoken_vs_bookish_en":"","examples":[]},"suggestions":[{"hanzi":"...","segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"tr":"...","en":"..."}]}
+{"user_segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"user_translation_tr":"Türkçe çeviri","user_translation_en":"English translation","correction":{"severity":"NONE|POLISH|ERROR","improved_hanzi":"","improved_segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"improved_translation_tr":"Türkçe çeviri","improved_translation_en":"English translation","explanation_tr":"","explanation_en":"","grammar_formula":"","spoken_vs_bookish_tr":"","spoken_vs_bookish_en":"","examples":[]},"suggestions":[{"hanzi":"...","segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"translation_tr":"Türkçe çeviri","translation_en":"English translation"}]}
 """.trimIndent()
 
     fun buildNativeHelperSystemPrompt(
@@ -260,11 +282,24 @@ SCHEMA:
     ): String = """
 You help an absolute beginner translate what they want to say (from Turkish or English) into natural Simplified Mandarin (简体) for this role-play scene.
 Scene: "${config.scene}" | User role: "${config.userRole}" | AI role: "${config.aiRole}"
+STRICT FIELD LANGUAGE RULES:
+- "mandarin_hanzi" and segment "h" MUST be Simplified Chinese (简体汉字) ONLY.
+- "translation_tr" and segment "tr" MUST be natural Turkish (Türkçe) ONLY. NEVER write Chinese characters (汉字) or Pinyin in "translation_tr".
+- "translation_en" and segment "en" MUST be natural English ONLY. NEVER write Chinese characters (汉字) or Pinyin in "translation_en".
 ${registerInstruction(config.registerStyle)}
 ${levelInstruction(config.hskLevel)}
 Active UI language: ${if (language == AppLanguage.TURKISH) "Turkish" else "English"}
 Output ONE valid JSON object ONLY:
-{"mandarin_hanzi":"...","segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"tr":"...","en":"...","note_tr":"...","note_en":"..."}
+{"mandarin_hanzi":"...","segments":[{"h":"...","p":"...","tr":"...","en":"..."}],"translation_tr":"Türkçe çeviri","translation_en":"English translation","note_tr":"...","note_en":"..."}
+""".trimIndent()
+
+    fun buildTranslationRepairSystemPrompt(): String = """
+You are a precise Mandarin-to-Turkish and Mandarin-to-English translator.
+STRICT RULES:
+- Translate the given Simplified Mandarin sentence naturally into Turkish ("translation_tr") and English ("translation_en").
+- ZERO Chinese characters (汉字) and ZERO Pinyin allowed inside "translation_tr" or "translation_en".
+- Output ONE valid JSON object ONLY, no markdown, no extra prose:
+{"translation_tr":"Türkçe çeviri","translation_en":"English translation"}
 """.trimIndent()
 
     fun buildHistoryText(history: List<ChatHistoryTurn>, limit: Int = 8): String =

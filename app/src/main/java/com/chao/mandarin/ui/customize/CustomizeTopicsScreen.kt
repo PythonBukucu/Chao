@@ -1,6 +1,6 @@
 package com.chao.mandarin.ui.customize
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,12 +21,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -46,15 +53,27 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -82,14 +101,21 @@ fun CustomizeTopicsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isDarkAmoled = MaterialTheme.colorScheme.background == AmoledBackground
     val inputBg = if (isDarkAmoled) AmoledSurfaceElevated else ChaoAiBubble
+    val density = LocalDensity.current
+    val focusManager = LocalFocusManager.current
+    val imeBottomPx = WindowInsets.ime.getBottom(density)
+    val isKeyboardOpen = imeBottomPx > 0
+    val scrollState = rememberScrollState()
 
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .imePadding(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             CenterAlignedTopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = {
                     Text(
                         text = stringResource(R.string.customize_title),
@@ -120,34 +146,20 @@ fun CustomizeTopicsScreen(
             )
         },
         bottomBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Button(
-                    onClick = { viewModel.startConversation(onSessionReady) },
-                    enabled = state.canStart,
-                    colors = ButtonDefaults.buttonColors(containerColor = ChaoBlue),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 14.dp)
-                        .height(54.dp)
+            if (!isKeyboardOpen) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    if (state.isCreating) {
-                        CircularProgressIndicator(
-                            color = Color.White,
-                            strokeWidth = 2.5.dp,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(R.string.customize_start_conversation),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White
-                        )
-                    }
+                    StartConversationButton(
+                        enabled = state.canStart,
+                        isCreating = state.isCreating,
+                        onClick = { viewModel.startConversation(onSessionReady) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 14.dp)
+                            .height(54.dp)
+                    )
                 }
             }
         }
@@ -156,9 +168,9 @@ fun CustomizeTopicsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             // Quick-pick preset chips
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -189,6 +201,9 @@ fun CustomizeTopicsScreen(
                 placeholder = stringResource(R.string.customize_scene_placeholder),
                 hint = state.matchedPreset?.sceneTitle(state.language),
                 inputBg = inputBg,
+                imeBottomPx = imeBottomPx,
+                imeAction = ImeAction.Next,
+                onImeAction = { focusManager.moveFocus(FocusDirection.Down) },
                 trailingAction = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -220,7 +235,10 @@ fun CustomizeTopicsScreen(
                 onValueChange = viewModel::updateUserRole,
                 placeholder = stringResource(R.string.customize_role_placeholder),
                 hint = state.matchedPreset?.userRoleHint(state.language),
-                inputBg = inputBg
+                inputBg = inputBg,
+                imeBottomPx = imeBottomPx,
+                imeAction = ImeAction.Next,
+                onImeAction = { focusManager.moveFocus(FocusDirection.Down) }
             )
 
             // 3. AI's role card + voice toggle
@@ -231,6 +249,9 @@ fun CustomizeTopicsScreen(
                 placeholder = stringResource(R.string.customize_role_placeholder),
                 hint = state.matchedPreset?.aiRoleHint(state.language),
                 inputBg = inputBg,
+                imeBottomPx = imeBottomPx,
+                imeAction = ImeAction.Done,
+                onImeAction = { focusManager.clearFocus() },
                 trailingAction = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -302,7 +323,21 @@ fun CustomizeTopicsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            if (isKeyboardOpen) {
+                StartConversationButton(
+                    enabled = state.canStart,
+                    isCreating = state.isCreating,
+                    onClick = {
+                        focusManager.clearFocus()
+                        viewModel.startConversation(onSessionReady)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 
@@ -359,6 +394,37 @@ fun CustomizeTopicsScreen(
 }
 
 @Composable
+private fun StartConversationButton(
+    enabled: Boolean,
+    isCreating: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(containerColor = ChaoBlue),
+        shape = RoundedCornerShape(16.dp),
+        modifier = modifier
+    ) {
+        if (isCreating) {
+            CircularProgressIndicator(
+                color = Color.White,
+                strokeWidth = 2.5.dp,
+                modifier = Modifier.size(22.dp)
+            )
+        } else {
+            Text(
+                text = stringResource(R.string.customize_start_conversation),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White
+            )
+        }
+    }
+}
+
+@Composable
 private fun TopicInputSection(
     label: String,
     value: String,
@@ -366,9 +432,31 @@ private fun TopicInputSection(
     placeholder: String,
     hint: String?,
     inputBg: Color,
+    imeBottomPx: Int,
+    imeAction: ImeAction,
+    onImeAction: () -> Unit,
     trailingAction: (@Composable () -> Unit)? = null
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val extraBottomPadPx = with(LocalDensity.current) { 24.dp.toPx() }
+    var isFocused by remember { mutableStateOf(false) }
+    var cardHeightPx by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(isFocused, imeBottomPx, value, cardHeightPx) {
+        if (isFocused && cardHeightPx > 0) {
+            bringIntoViewRequester.bringIntoView(
+                Rect(0f, 0f, 1f, cardHeightPx.toFloat() + extraBottomPadPx)
+            )
+        }
+    }
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .bringIntoViewRequester(bringIntoViewRequester)
+            .onSizeChanged { cardHeightPx = it.height }
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -377,50 +465,75 @@ private fun TopicInputSection(
             Text(
                 text = label,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Normal
+                color = if (isFocused) ChaoBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = if (isFocused) FontWeight.SemiBold else FontWeight.Normal
             )
             trailingAction?.invoke()
         }
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = inputBg,
+            border = if (isFocused) BorderStroke(1.5.dp, ChaoBlue) else null,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    singleLine = true,
-                    textStyle = TextStyle(
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Medium
-                    ),
-                    cursorBrush = SolidColor(ChaoBlue),
-                    modifier = Modifier.fillMaxWidth(),
-                    decorationBox = { innerTextField ->
-                        if (value.isEmpty()) {
-                            Text(
-                                text = placeholder,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                fontSize = 16.sp
-                            )
+                Column(modifier = Modifier.weight(1f)) {
+                    BasicTextField(
+                        value = value,
+                        onValueChange = onValueChange,
+                        singleLine = false,
+                        maxLines = 2,
+                        keyboardOptions = KeyboardOptions(imeAction = imeAction),
+                        keyboardActions = KeyboardActions(
+                            onNext = { onImeAction() },
+                            onDone = { onImeAction() }
+                        ),
+                        textStyle = TextStyle(
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        cursorBrush = SolidColor(ChaoBlue),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onFocusChanged { isFocused = it.isFocused },
+                        decorationBox = { innerTextField ->
+                            if (value.isEmpty()) {
+                                Text(
+                                    text = placeholder,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    fontSize = 16.sp
+                                )
+                            }
+                            innerTextField()
                         }
-                        innerTextField()
-                    }
-                )
-                if (!hint.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = hint,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (!hint.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = hint,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                if (isFocused && value.isNotEmpty()) {
+                    IconButton(
+                        onClick = { onValueChange("") },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.customize_clear_field),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
         }
